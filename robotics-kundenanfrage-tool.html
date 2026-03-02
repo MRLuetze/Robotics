@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LDC _ LÜTZE Dresspack Checkliste</title>
+    <link rel="icon" type="image/svg+xml" href="ldc-icon.svg">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script>
+        // PDF.js Worker konfigurieren - direkt setzen
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <style>
+        :root {
+            --lutz-blue: #0057b8;
+            --lutz-blue-dark: #003d80;
+            --lutz-blue-darker: #002d5a;
+            --lutz-blue-accent: #1f6fd5;
+            --lutz-blue-light: #e6f0ff;
+            --lutz-blue-soft: #f2f7ff;
+            --lutz-text: #0b1f3a;
+            --lutz-muted: #2f4b6b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent; /* Entfernt blaue Highlight-Farbe bei Touch auf iOS */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--lutz-blue) 0%, var(--lutz-blue-dark) 100%);
+            padding: 20px;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--lutz-blue-dark) 0%, var(--lutz-blue-darker) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* Language Switcher */
+        .language-switcher {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            max-width: 250px;
+            justify-content: flex-end;
+        }
+
+        .lang-flag {
+            width: 32px;
+            height: 24px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .lang-flag:hover {
+            transform: scale(1.1);
+            border-color: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .lang-flag.active {
+            border-color: var(--lutz-blue-accent);
+            transform: scale(1.15);
+            box-shadow: 0 0 10px rgba(31, 111, 213, 0.5);
+        }
+
+        .form-content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: var(--lutz-text);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--lutz-blue);
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--lutz-muted);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-label.required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--lutz-blue);
+            box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.12);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        select.form-control {
+            cursor: pointer;
+            background-color: white;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            transition: all 0.3s;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .radio-item {
+            flex: 1 1 auto;
+            min-width: 140px;
+        }
+
+        .checkbox-item:hover, .radio-item:hover {
+            background-color: var(--lutz-blue-soft);
+            border-color: var(--lutz-blue);
+        }
+
+        .checkbox-item input, .radio-item input {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label, .radio-item label {
+            cursor: pointer;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .info-box {
+            background: var(--lutz-blue-light);
+            border-left: 4px solid var(--lutz-blue);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--lutz-text);
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--lutz-blue-dark);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation; /* Verhindert Doppel-Tap-Zoom */
+            user-select: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--lutz-blue) 0%, var(--lutz-blue-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 87, 184, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 87, 184, 0.5);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .validation-error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-control.error {
+            border-color: #e74c3c;
+        }
+
+        .required-fields-note {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .required-fields-note .required-indicator {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        /* Responsive Design für verschiedene Bildschirmgrößen */
+        
+        /* Tablets und kleine Laptops (768px - 1024px) */
+        @media (max-width: 1024px) {
+            .container {
+                max-width: 95%;
+            }
+
+            .form-content {
+                padding: 30px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .language-switcher {
+                max-width: 200px;
+                gap: 6px;
+            }
+
+            .lang-flag {
+                width: 28px;
+                height: 21px;
+            }
+        }
+
+        /* Mobile Geräte (max 768px) */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 8px;
+            }
+
+            .header {
+                padding: 20px 15px;
+                padding-top: 60px; /* Platz für Flaggen */
+            }
+
+            .header h1 {
+                font-size: 20px;
+                margin-bottom: 6px;
+            }
+
+            .header p {
+                font-size: 14px;
+            }
+
+            .language-switcher {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: 100%;
+                justify-content: center;
+                gap: 6px;
+            }
+
+            .lang-flag {
+                width: 28px;
+                height: 21px;
+            }
+
+            .form-content {
+                padding: 20px 15px;
+            }
+
+            .section {
+                margin-bottom: 30px;
+                padding-bottom: 20px;
+            }
+
+            .section-title {
+                font-size: 18px;
+                margin-bottom: 15px;
+            }
+
+            .form-label {
+                font-size: 13px;
+            }
+
+            .form-control {
+                font-size: 16px; /* Verhindert Auto-Zoom auf iOS */
+                padding: 10px;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .radio-group {
+                gap: 8px;
+            }
+
+            .radio-item {
+                min-width: unset;
+                flex: 1 1 100%;
+            }
+
+            .checkbox-item, .radio-item {
+                padding: 8px;
+            }
+
+            .checkbox-item label, .radio-item label {
+                font-size: 13px;
+            }
+
+            .info-box {
+                font-size: 13px;
+                padding: 12px;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 12px 24px;
+                font-size: 15px;
+            }
+        }
+
+        /* Sehr kleine Mobile Geräte (max 480px) */
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px 10px;
+                padding-top: 70px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .header p {
+                font-size: 13px;
+            }
+
+            .language-switcher {
+                gap: 5px;
+            }
+
+            .lang-flag {
+                width: 24px;
+                height: 18px;
+            }
+
+            .form-content {
+                padding: 15px 10px;
+            }
+
+            .section-title {
+                font-size: 16px;
+            }
+
+            .form-label {
+                font-size: 12px;
+            }
+
+            .form-control {
+                padding: 8px;
+                font-size: 16px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+
+        /* Landscape-Modus für Mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .header {
+                padding: 15px;
+                padding-top: 50px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .header p {
+                font-size: 12px;
+            }
+
+            .language-switcher {
+                top: 8px;
+                right: 8px;
+            }
+
+            .section {
+                margin-bottom: 20px;
+            }
+        }
+
+        /* Große Bildschirme - bessere Nutzung */
+        @media (min-width: 1400px) {
+            .container {
+                max-width: 1100px;
+            }
+
+            .form-content {
+                padding: 50px;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .header p {
+                font-size: 18px;
+            }
+        }
+
+        /* Touch-optimiert */
+        @media (hover: none) and (pointer: coarse) {
+            .btn {
+                min-height: 48px; /* Bessere Touch-Targets */
+            }
+
+            .checkbox-item input, .radio-item input {
+                width: 22px;
+                height: 22px;
+            }
+
+            .lang-flag {
+                min-width: 32px;
+                min-height: 24px;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--lutz-blue);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn .spinner.active {
+            display: inline-block;
+        }
+
+        /* File Upload Styling */
+        .file-upload-area {
+            border: 2px dashed var(--lutz-blue);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: var(--lutz-blue-soft);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .file-upload-area:hover {
+            background: var(--lutz-blue-light);
+            border-color: var(--lutz-blue-dark);
+        }
+
+        .file-upload-area.drag-over {
+            background: var(--lutz-blue-light);
+            border-color: var(--lutz-blue-dark);
+            box-shadow: 0 0 10px rgba(0, 87, 184, 0.2);
+        }
+
+        .file-upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .file-upload-text {
+            font-size: 14px;
+            color: var(--lutz-muted);
+            margin: 10px 0;
+        }
+
+        .file-upload-text strong {
+            color: var(--lutz-blue);
+        }
+
+        .file-upload-hint {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 10px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-list {
+            margin-top: 20px;
+        }
+
+        .file-list-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--lutz-muted);
+            margin-bottom: 12px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--lutz-blue-soft);
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+
+        .file-item:hover {
+            background: var(--lutz-blue-light);
+            border-color: var(--lutz-blue);
+        }
+
+        .file-item-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .file-icon {
+            font-size: 20px;
+        }
+
+        .file-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .file-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--lutz-muted);
+            word-break: break-word;
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .file-remove-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .file-remove-btn:hover {
+            background: #c0392b;
+        }
+
+        .file-preview {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #e0e0e0;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-item img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .preview-item .preview-icon {
+            font-size: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .file-upload-area {
+                padding: 20px;
+            }
+
+            .file-upload-icon {
+                font-size: 36px;
+            }
+
+            .file-item {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .file-item-info {
+                width: 100%;
+            }
+
+            .file-remove-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .file-preview {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <img src="https://flagcdn.com/w40/de.png" class="lang-flag active" data-lang="de" alt="Deutsch" title="Deutsch" onclick="changeLanguage('de')">
+                <img src="https://flagcdn.com/w40/gb.png" class="lang-flag" data-lang="en" alt="English" title="English" onclick="changeLanguage('en')">
+                <img src="https://flagcdn.com/w40/it.png" class="lang-flag" data-lang="it" alt="Italiano" title="Italiano" onclick="changeLanguage('it')">
+                <img src="https://flagcdn.com/w40/fr.png" class="lang-flag" data-lang="fr" alt="Français" title="Français" onclick="changeLanguage('fr')">
+                <img src="https://flagcdn.com/w40/cn.png" class="lang-flag" data-lang="zh" alt="中文" title="中文" onclick="changeLanguage('zh')">
+                <img src="https://flagcdn.com/w40/in.png" class="lang-flag" data-lang="hi" alt="हिन्दी" title="हिन्दी" onclick="changeLanguage('hi')">
+            </div>
+            <h1 data-i18n="header.title">LDC _ LÜTZE Dresspack Checkliste</h1>
+            <p data-i18n="header.subtitle">Kundenanfrage für technische Ausarbeitung</p>
+        </div>
+
+        <div class="form-content">
+            <div class="required-fields-note">
+                <span class="required-indicator">*</span> <span data-i18n="required.note">Pflichtfelder für Angebotsstart</span>
+            </div>
+
+            <form id="customerForm">
+                <!-- Abschnitt 1: Allgemeine Angaben -->
+                <div class="section">
+                    <h2 class="section-title" data-i18n="section1.title">Abschnitt 1: Allgemeine Angaben</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="datum"><span data-i18n="field.date">Datum</span></label>
+                        <input type="date" id="datum" name="datum" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="bearbeiter"><span data-i18n="field.processor">Bearbeiter</span></label>
+                        <input type="text" id="bearbeiter" name="bearbeiter" class="form-control" data-i18n-placeholder="placeholder.processor" placeholder="Name des Bearbeiters">
+                        <div class="validation-error" id="error-bearbeiter" data-i18n="error.processor">Bitte Bearbeiter eingeben</div>
+                    </div>
+
+                </div>
+
+                <!-- Abschnitt 2: Kunden- und Projektdaten -->
+                <div class="section">
+                    <h2 class="section-title" data-i18n="section2.title">Abschnitt 2: Kunden- und Projektdaten</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label required" for="firma"><span data-i18n="field.company">Firma / Standort</span></label>
+                        <textarea id="firma" name="firma" class="form-control" data-i18n-placeholder="placeholder.company" placeholder="Firmenname und Standort" rows="2"></textarea>
+                        <div class="validation-error" id="error-firma" data-i18n="error.company">Bitte Firma eingeben</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="ansprechpartner"><span data-i18n="field.contact">Ansprechpartner (Name, Funktion, technische Rückfragen)</span></label>
+                        <textarea id="ansprechpartner" name="ansprechpartner" class="form-control" data-i18n-placeholder="placeholder.contact" placeholder="Name und Funktion des Ansprechpartners" rows="2"></textarea>
+                        <div class="validation-error" id="error-ansprechpartner" data-i18n="error.contact">Bitte Ansprechpartner eingeben</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="kontakt"><span data-i18n="field.phone">Telefon / E-Mail</span></label>
+                        <textarea id="kontakt" name="kontakt" class="form-control" data-i18n-placeholder="placeholder.phone" placeholder="Telefon und E-Mail" rows="2"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="projekt"><span data-i18n="field.project">Projekt (Name / Nummer)</span></label>
+                        <textarea id="projekt" name="projekt" class="form-control" data-i18n-placeholder="placeholder.project" placeholder="Projektname und Projektnummer" rows="2"></textarea>
+                        <div class="validation-error" id="error-projekt" data-i18n="error.project">Bitte Projekt eingeben</div>
+                    </div>
+                </div>
+
+                <!-- Abschnitt 3: Roboterdaten -->
+                <div class="section">
+                    <h2 class="section-title" data-i18n="section3.title">Abschnitt 3: Roboterdaten</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label required" for="robotermodell"><span data-i18n="field.robotmodel">Roboterhersteller / Modell</span></label>
+                        <textarea id="robotermodell" name="robotermodell" class="form-control" data-i18n-placeholder="placeholder.robotmodel" placeholder="z.B. ABB IRB 6760-200/3.2" rows="2"></textarea>
+                        <div class="validation-error" id="error-robotermodell" data-i18n="error.robotmodel">Bitte Robotermodell eingeben</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="anwendung"><span data-i18n="field.application">Anwendung</span></label>
+                        <select id="anwendung" name="anwendung" class="form-control">
+                            <option value="" data-i18n="field.application.select">-- Bitte wählen --</option>
+                            
+                            <optgroup label="1. Handling (Material & Teile)" data-i18n-label="app.cat1">
+                                <option value="Materialhandling" data-i18n="app.cat1.1">Materialhandling</option>
+                                <option value="Maschinenbeschickung" data-i18n="app.cat1.2">Maschinenbeschickung (Machine Tending)</option>
+                                <option value="Palettieren" data-i18n="app.cat1.3">Palettieren / Depalettieren</option>
+                                <option value="Kommissionieren" data-i18n="app.cat1.4">Kommissionieren / Pick & Place</option>
+                                <option value="Sortieren" data-i18n="app.cat1.5">Sortieren und Vereinzeln</option>
+                                <option value="Logistik" data-i18n="app.cat1.6">Logistik / Intralogistik</option>
+                            </optgroup>
+                            
+                            <optgroup label="2. Fügen" data-i18n-label="app.cat2">
+                                <option value="Schweissen" data-i18n="app.cat2.1">Schweißen (Lichtbogen, Punkt, Laser)</option>
+                                <option value="Kleben" data-i18n="app.cat2.2">Kleben, Dichten, Versiegeln (Dispensing)</option>
+                                <option value="Loeten" data-i18n="app.cat2.3">Löten</option>
+                            </optgroup>
+                            
+                            <optgroup label="3. Bearbeitung / Oberflächen" data-i18n-label="app.cat3">
+                                <option value="Zerspanen" data-i18n="app.cat3.1">Zerspanen / Schneiden (Fräsen, Bohren, Sägen, Laser)</option>
+                                <option value="Entgraten" data-i18n="app.cat3.2">Entgraten, Schleifen, Polieren</option>
+                                <option value="Lackieren" data-i18n="app.cat3.3">Lackieren und andere Beschichtungen</option>
+                            </optgroup>
+                            
+                            <optgroup label="4. Montage" data-i18n-label="app.cat4">
+                                <option value="Schrauben" data-i18n="app.cat4.1">Schrauben, Fügen, Stecken, Clipsen</option>
+                                <option value="Elektronik" data-i18n="app.cat4.2">Elektronik-Montage, Bestücken</option>
+                            </optgroup>
+                            
+                            <optgroup label="5. Prüfen / Sonstiges" data-i18n-label="app.cat5">
+                                <option value="Qualitaetspruefung" data-i18n="app.cat5.1">Qualitätsprüfung / Messen / Optische Inspektion</option>
+                                <option value="Spezialprozesse" data-i18n="app.cat5.2">Spezialprozesse (Gießen, Reinraum, Lebensmittel, Pharma)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Abschnitt 4: Auswahl -->
+                <div class="section">
+                    <h2 class="section-title" data-i18n="section4.title">Abschnitt 4: Auswahl (bitte ankreuzen)</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label required" data-i18n="field.axisrange">Achsbereich</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="achse-1-2" name="achsbereich" value="Roboterachse 1–2">
+                                <label for="achse-1-2" data-i18n="field.axis.1-2">Roboterachse 1–2</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="achse-1-3" name="achsbereich" value="Roboterachse 1–3">
+                                <label for="achse-1-3" data-i18n="field.axis.1-3">Roboterachse 1–3</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="achse-2-6" name="achsbereich" value="Roboterachse 2–6">
+                                <label for="achse-2-6" data-i18n="field.axis.2-6">Roboterachse 2–6</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="achse-3-6" name="achsbereich" value="Roboterachse 3–6">
+                                <label for="achse-3-6" data-i18n="field.axis.3-6">Roboterachse 3–6</label>
+                            </div>
+                        </div>
+                        <div class="validation-error" id="error-achsbereich" data-i18n="error.axisrange">Bitte mindestens einen Achsbereich auswählen</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="field.simulation">Simulationsdaten anbieten?</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="simulation-yes" name="simulation" value="Ja">
+                                <label for="simulation-yes" data-i18n="field.simulation.yes">Ja</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="simulation-no" name="simulation" value="Nein">
+                                <label for="simulation-no" data-i18n="field.simulation.no">Nein</label>
+                            </div>
+                        </div>
+                        <div class="info-box" id="simulation-info" data-i18n="simulation.info" style="display: none;">
+                            Hinweis: Simulationsdaten kosten ca. 900€.
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" data-i18n="field.scope">Lieferumfang</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="ohne-leitungen" name="lieferumfang" value="Ohne Leitungen">
+                                <label for="ohne-leitungen" data-i18n="field.scope.nocables">Ohne Leitungen</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="konfektioniert" name="lieferumfang" value="Konfektioniert">
+                                <label for="konfektioniert" data-i18n="field.scope.assembled">Konfektioniert</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="konfektioniert-montage" name="lieferumfang" value="Konfektioniert inkl. Montage">
+                                <label for="konfektioniert-montage" data-i18n="field.scope.installed">Konfektioniert inkl. Montage</label>
+                            </div>
+                        </div>
+                        <div class="validation-error" id="error-lieferumfang" data-i18n="error.scope">Bitte einen Lieferumfang auswählen</div>
+                    </div>
+
+                    <!-- Zusatzfelder für Konfektionierung -->
+                    <div id="konfektionierung-details" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="field.assembly.data">Konfektionierungsdaten</label>
+                            <div class="radio-group">
+                                <div class="radio-item">
+                                    <input type="radio" id="daten-zugeschickt" name="konfektionierungsdaten" value="Daten werden zugeschickt">
+                                    <label for="daten-zugeschickt" data-i18n="field.assembly.data.sent">Daten werden zugeschickt</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="daten-direkt" name="konfektionierungsdaten" value="Daten direkt eingegeben">
+                                    <label for="daten-direkt" data-i18n="field.assembly.data.direct">Daten direkt eingeben</label>
+                                </div>
+                            </div>
+                            <div class="validation-error" id="error-konfektionierungsdaten" data-i18n="error.assembly.data">Bitte auswählen, wie die Konfektionierungsdaten bereitgestellt werden</div>
+                        </div>
+
+                        <div class="form-group" id="konfektionierung-textfeld" style="display: none;">
+                            <label class="form-label" for="konfektionierung-details-text"><span data-i18n="field.assembly.details">Konfektionierungsdetails</span></label>
+                            <textarea id="konfektionierung-details-text" name="konfektionierung-details-text" class="form-control" data-i18n-placeholder="placeholder.assembly.details" placeholder="z.B. Kabellängen, Steckertypen, Adernquerschnitte, etc." rows="4"></textarea>
+                            <div class="validation-error" id="error-konfektionierung-details" data-i18n="error.assembly.details">Bitte Konfektionierungsdetails eingeben</div>
+                        </div>
+                    </div>
+
+                    <!-- Zusatzfeld für Montageort -->
+                    <div id="montage-ort-container" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label required" for="montage-ort"><span data-i18n="field.assembly.location">Montageort</span></label>
+                            <textarea id="montage-ort" name="montage-ort" class="form-control" data-i18n-placeholder="placeholder.assembly.location" placeholder="Adresse/Standort wo die Montage stattfinden soll" rows="2"></textarea>
+                            <div class="validation-error" id="error-montage-ort" data-i18n="error.assembly.location">Bitte Montageort eingeben</div>
+                        </div>
+                    </div>
+
+                    <!-- Stückzahl -->
+                    <div class="form-group">
+                        <label class="form-label required" for="stueckzahl"><span data-i18n="field.quantity">  Stückzahl</span></label>
+                        <input type="number" id="stueckzahl" name="stueckzahl" class="form-control" min="1" value="1" data-i18n-placeholder="placeholder.quantity" placeholder="Anzahl Roboter">
+                        <div class="info-box" style="margin-top: 10px;">
+                            <span data-i18n="quantity.info">Hinweis: Ab 10 Stück → Lieferzeit auf Anfrage</span>
+                        </div>
+                        <div class="validation-error" id="error-stueckzahl" data-i18n="error.quantity">Bitte Stückzahl eingeben</div>
+                    </div>
+
+                    <!-- Liefertermin -->
+                    <div class="form-group">
+                        <label class="form-label required" for="liefertermin"><span data-i18n="field.deliverydate">Gewünschter Liefertermin</span></label>
+                        <input type="date" id="liefertermin" name="liefertermin" class="form-control">
+                        <div class="info-box" id="lieferzeit-info" style="margin-top: 10px; display: none;">
+                            <span id="lieferzeit-text"></span>
+                        </div>
+                        <div class="validation-error" id="error-liefertermin" data-i18n="error.deliverydate">Bitte Liefertermin eingeben</div>
+                    </div>
+                </div>
+
+                <!-- Abschnitt 5: Notizen -->
+                <div class="section">
+                    <h2 class="section-title" data-i18n="section5.title">Abschnitt 5: Notizen / Besonderheiten</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="Wettbewerber"><span data-i18n="field.competitor">Wettbewerber / bestehender Lieferant</span></label>
+                        <select id="Wettbewerber" name="Wettbewerber" class="form-control">
+                            <option value="" data-i18n="option.competitor.none">– Bitte auswählen –</option>
+                            <option value="IGUS">IGUS</option>
+                            <option value="Becker Robotics">Becker Robotics</option>
+                            <option value="Sumcab">Sumcab</option>
+                            <option value="BizLink">BizLink</option>
+                            <option value="Murrplastik">Murrplastik</option>
+                            <option value="Taroso">Taroso</option>
+                            <option value="Helukabel">Helukabel</option>
+                            <option value="RSP">RSP</option>
+                            <option value="Eigenlösung">Eigenlösung</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="zielpreis"><span data-i18n="field.targetprice">Zielpreis</span></label>
+                        <input type="text" id="zielpreis" name="zielpreis" class="form-control" data-i18n-placeholder="placeholder.targetprice" placeholder="z.B. 1.500 €">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="notizen"><span data-i18n="field.notes">Notizen / Besonderheiten</span></label>
+                        <textarea id="notizen" name="notizen" class="form-control" data-i18n-placeholder="placeholder.notes" placeholder="Weitere Anmerkungen, Besonderheiten oder spezielle Anforderungen" rows="4"></textarea>
+                    </div>
+                </div>
+
+                <!-- Abschnitt 6: Mindestangaben -->
+                <div class="section">
+                    <h2 class="section-title" data-i18n="section6.title">Abschnitt 6: Mindestangaben für Angebotsstart</h2>
+                    
+                    <div class="info-box">
+                        <strong data-i18n="section6.info.title">Folgende Angaben sind für den Angebotsstart erforderlich:</strong>
+                        <span data-i18n="section6.info.text">Kundenkontakt, Projekt, Robotermodell, Achsbereich, Lieferumfang, Liefertermin.</span>
+                    </div>
+                </div>
+
+                <!-- Abschnitt 6b: Dateianhänge -->
+                <div class="section">
+                    <h2 class="section-title" data-i18n="section6b.title">📎 Dateianhänge</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="fileUpload" data-i18n="field.fileupload">Bilder & Dokumente hochladen</label>
+                        <div class="file-upload-area" id="fileUploadArea" onclick="document.getElementById('fileInput').click()">
+                            <div class="file-upload-icon">📁</div>
+                            <div class="file-upload-text">
+                                <span data-i18n="file.upload.click">Klicken oder Dateien hier hinziehen</span>
+                            </div>
+                            <div class="file-upload-hint" data-i18n="file.upload.hint">
+                                Unterstützte Typen: Bilder (JPG, PNG, GIF), PDF, Word, Excel
+                            </div>
+                            <input type="file" id="fileInput" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
+                        </div>
+
+                        <div class="file-list" id="fileListContainer" style="display: none;">
+                            <div class="file-list-title" data-i18n="file.list.title">Hochgeladene Dateien:</div>
+                            <div id="fileList"></div>
+                            <div class="file-preview" id="imagePreview"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()" data-i18n="btn.reset">
+                        🔄 Formular zurücksetzen
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="generatePDF()" data-i18n="btn.pdf">
+                        <span class="spinner" id="pdfSpinner"></span>
+                        📄 PDF erstellen & herunterladen
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Mehrsprachigkeit - Übersetzungen
+        const translations = {
+            de: {
+                'header.title': 'LDC _ LÜTZE Dresspack Checkliste',
+                'header.subtitle': 'Kundenanfrage für technische Ausarbeitung',
+                'required.note': 'Pflichtfelder für Angebotsstart',
+                'section1.title': 'Abschnitt 1: Allgemeine Angaben',
+                'field.date': 'Datum',
+                'field.processor': 'Bearbeiter',
+                'field.region': 'Region',
+                'section2.title': 'Abschnitt 2: Kunden- und Projektdaten',
+                'field.company': 'Firma / Standort',
+                'field.contact': 'Ansprechpartner (Name, Funktion, technische Rückfragen)',
+                'field.phone': 'Telefon / E-Mail',
+                'field.project': 'Projekt (Name / Nummer)',
+                'field.simulation': 'Simulationsdaten anbieten?',
+                'field.simulation.yes': 'Ja',
+                'field.simulation.no': 'Nein',
+                'simulation.info': 'Hinweis: Simulationsdaten kosten ca. 900€.',
+                'field.deliverydate': 'Gewünschter Liefertermin',
+                'section3.title': 'Abschnitt 3: Roboterdaten',
+                'field.robotmodel': 'Roboterhersteller / Modell',
+                'field.application': 'Anwendung',
+                'field.application.select': '-- Bitte wählen --',
+                'app.cat1': '1. Handling (Material & Teile)',
+                'app.cat1.1': 'Materialhandling',
+                'app.cat1.2': 'Maschinenbeschickung (Machine Tending)',
+                'app.cat1.3': 'Palettieren / Depalettieren',
+                'app.cat1.4': 'Kommissionieren / Pick & Place',
+                'app.cat1.5': 'Sortieren und Vereinzeln',
+                'app.cat1.6': 'Logistik / Intralogistik',
+                'app.cat2': '2. Fügen',
+                'app.cat2.1': 'Schweißen (Lichtbogen, Punkt, Laser)',
+                'app.cat2.2': 'Kleben, Dichten, Versiegeln (Dispensing)',
+                'app.cat2.3': 'Löten',
+                'app.cat3': '3. Bearbeitung / Oberflächen',
+                'app.cat3.1': 'Zerspanen / Schneiden (Fräsen, Bohren, Sägen, Laser)',
+                'app.cat3.2': 'Entgraten, Schleifen, Polieren',
+                'app.cat3.3': 'Lackieren und andere Beschichtungen',
+                'app.cat4': '4. Montage',
+                'app.cat4.1': 'Schrauben, Fügen, Stecken, Clipsen',
+                'app.cat4.2': 'Elektronik-Montage, Bestücken',
+                'app.cat5': '5. Prüfen / Sonstiges',
+                'app.cat5.1': 'Qualitätsprüfung / Messen / Optische Inspektion',
+                'app.cat5.2': 'Spezialprozesse (Gießen, Reinraum, Lebensmittel, Pharma)',
+                'section4.title': 'Abschnitt 4: Auswahl (bitte ankreuzen)',
+                'field.axisrange': 'Achsbereich',
+                'field.axis.1-2': 'Roboterachse 1–2',
+                'field.axis.1-3': 'Roboterachse 1–3',
+                'field.axis.2-6': 'Roboterachse 2–6',
+                'field.axis.3-6': 'Roboterachse 3–6',
+                'field.scope': 'Lieferumfang',
+                'field.scope.nocables': 'Ohne Leitungen',
+                'field.scope.assembled': 'Konfektioniert',
+                'field.scope.installed': 'Konfektioniert inkl. Montage',
+                'field.assembly.data': 'Konfektionierungsdaten',
+                'field.assembly.data.sent': 'Daten werden zugeschickt',
+                'field.assembly.data.direct': 'Daten direkt eingeben',
+                'field.assembly.details': 'Konfektionierungsdetails',
+                'field.assembly.location': 'Montageort',
+                'placeholder.assembly.details': 'z.B. Kabellängen, Steckertypen, Adernquerschnitte, etc.',
+                'placeholder.assembly.location': 'Adresse/Standort wo die Montage stattfinden soll',
+                'error.assembly.data': 'Bitte auswählen, wie die Konfektionierungsdaten bereitgestellt werden',
+                'error.assembly.details': 'Bitte Konfektionierungsdetails eingeben',
+                'error.assembly.location': 'Bitte Montageort eingeben',
+                'field.quantity': 'Stückzahl',
+                'placeholder.quantity': 'Anzahl Roboter',
+                'error.quantity': 'Bitte Stückzahl eingeben',
+                'quantity.info': 'Hinweis: Ab 10 Stück → Lieferzeit auf Anfrage',
+                'deliverytime.info.nocables': 'Mindestlieferzeit: 3 Arbeitstage',
+                'deliverytime.info.assembled': 'Mindestlieferzeit: 10 Arbeitstage',
+                'section5.title': 'Abschnitt 5: Notizen / Besonderheiten',
+                'field.competitor': 'Wettbewerber / bestehender Lieferant',
+                'field.targetprice': 'Zielpreis',
+                'placeholder.targetprice': 'z.B. 1.500 €',
+                'option.competitor.none': '– Bitte auswählen –',
+                'field.notes': 'Notizen / Besonderheiten',
+                'section6.title': 'Abschnitt 6: Mindestangaben für Angebotsstart',
+                'section6.info.title': 'Folgende Angaben sind für den Angebotsstart erforderlich:',
+                'section6.info.text': 'Kundenkontakt, Projekt, Robotermodell, Achsbereich, Lieferumfang, Liefertermin.',
+                'section6b.title': 'Dateianhänge',
+                'field.fileupload': 'Bilder & Dokumente hochladen',
+                'file.upload.click': 'Klicken oder Dateien hier hinziehen',
+                'file.upload.hint': 'Unterstützte Typen: Bilder (JPG, PNG, GIF), PDF, Word, Excel',
+                'file.list.title': 'Hochgeladene Dateien:',
+                'file.remove': 'Entfernen',
+                'btn.reset': '🔄 Formular zurücksetzen',
+                'btn.pdf': '📄 PDF erstellen & herunterladen',
+                'placeholder.processor': 'Name des Bearbeiters',
+                'placeholder.region': 'z.B. DACH, EU, etc.',
+                'placeholder.company': 'Firmenname und Standort',
+                'placeholder.contact': 'Name und Funktion des Ansprechpartners',
+                'placeholder.phone': 'Telefon und E-Mail',
+                'placeholder.project': 'Projektname und Projektnummer',
+                'placeholder.robotmodel': 'z.B. ABB IRB 6760-200/3.2',
+                'placeholder.application': 'Andere Anwendung',
+                'placeholder.notes': 'Weitere Anmerkungen, Besonderheiten oder spezielle Anforderungen',
+                'placeholder.signature': 'Name für Unterschrift',
+                'placeholder.sales': 'Name Außendienstmitarbeiter',
+                'error.company': 'Bitte Firma eingeben',
+                'error.contact': 'Bitte Ansprechpartner eingeben',
+                'error.projectname': 'Bitte Projektname eingeben',
+                'error.projectnumber': 'Bitte Projektnummer eingeben',
+                'error.deliverydate': 'Bitte Liefertermin eingeben',
+                'error.robotmodel': 'Bitte Robotermodell eingeben',
+                'error.axisrange': 'Bitte mindestens einen Achsbereich auswählen',
+                'error.scope': 'Bitte einen Lieferumfang auswählen',
+                'alert.required': 'Bitte füllen Sie alle Pflichtfelder aus (mit * markiert).',
+                'alert.reset': 'Möchten Sie wirklich alle Eingaben zurücksetzen?',
+                'alert.success': 'PDF wurde erfolgreich erstellt!',
+                'alert.error': 'Es ist ein Fehler beim Erstellen des PDFs aufgetreten. Bitte versuchen Sie es erneut.'
+            },
+            en: {
+                'header.title': 'LDC _ LÜTZE Dresspack Checkliste',
+                'header.subtitle': 'Customer Request for Technical Elaboration',
+                'required.note': 'Required fields for quote start',
+                'section1.title': 'Section 1: General Information',
+                'field.date': 'Date',
+                'field.processor': 'Processor',
+                'field.region': 'Region',
+                'section2.title': 'Section 2: Customer and Project Data',
+                'field.company': 'Company / Location',
+                'field.contact': 'Contact Person (Name, Function, technical questions)',
+                'field.phone': 'Phone / Email',
+                'field.project': 'Project (Name / Number)',
+                'field.simulation': 'Offer simulation data?',
+                'field.simulation.yes': 'Yes',
+                'field.simulation.no': 'No',
+                'simulation.info': 'Note: simulation data costs about 900 EUR.',
+                'field.deliverydate': 'Desired Delivery Date',
+                'section3.title': 'Section 3: Robot Data',
+                'field.robotmodel': 'Robot Manufacturer / Model',
+                'field.application': 'Application',
+                'field.application.select': '-- Please select --',
+                'app.cat1': '1. Handling (Material & Parts)',
+                'app.cat1.1': 'Material Handling',
+                'app.cat1.2': 'Machine Tending',
+                'app.cat1.3': 'Palletizing / Depalletizing',
+                'app.cat1.4': 'Order Picking / Pick & Place',
+                'app.cat1.5': 'Sorting and Separating',
+                'app.cat1.6': 'Logistics / Intralogistics',
+                'app.cat2': '2. Joining',
+                'app.cat2.1': 'Welding (Arc, Spot, Laser)',
+                'app.cat2.2': 'Gluing, Sealing, Dispensing',
+                'app.cat2.3': 'Soldering',
+                'app.cat3': '3. Machining / Surfaces',
+                'app.cat3.1': 'Machining / Cutting (Milling, Drilling, Sawing, Laser)',
+                'app.cat3.2': 'Deburring, Grinding, Polishing',
+                'app.cat3.3': 'Painting and other Coatings',
+                'app.cat4': '4. Assembly',
+                'app.cat4.1': 'Screwing, Joining, Plugging, Clipping',
+                'app.cat4.2': 'Electronics Assembly, Populating',
+                'app.cat5': '5. Testing / Other',
+                'app.cat5.1': 'Quality Inspection / Measurement / Optical Inspection',
+                'app.cat5.2': 'Special Processes (Casting, Cleanroom, Food, Pharma)',
+                'section4.title': 'Section 4: Selection (please check)',
+                'field.axisrange': 'Axis Range',
+                'field.axis.1-2': 'Robot Axis 1–2',
+                'field.axis.1-3': 'Robot Axis 1–3',
+                'field.axis.2-6': 'Robot Axis 2–6',
+                'field.axis.3-6': 'Robot Axis 3–6',
+                'field.scope': 'Scope of Delivery',
+                'field.scope.nocables': 'Without Cables',
+                'field.scope.assembled': 'Assembled',
+                'field.scope.installed': 'Assembled incl. Installation',
+                'field.assembly.data': 'Assembly Data',
+                'field.assembly.data.sent': 'Data will be sent',
+                'field.assembly.data.direct': 'Enter data directly',
+                'field.assembly.details': 'Assembly Details',
+                'field.assembly.location': 'Installation Location',
+                'placeholder.assembly.details': 'e.g. cable lengths, connector types, wire gauges, etc.',
+                'placeholder.assembly.location': 'Address/location where installation will take place',
+                'error.assembly.data': 'Please select how assembly data will be provided',
+                'error.assembly.details': 'Please enter assembly details',
+                'error.assembly.location': 'Please enter installation location',
+                'field.quantity': 'Quantity',
+                'placeholder.quantity': 'Number of robots',
+                'error.quantity': 'Please enter quantity',
+                'quantity.info': 'Note: From 10 pieces → Delivery time on request',
+                'deliverytime.info.nocables': 'Minimum delivery time: 3 working days',
+                'deliverytime.info.assembled': 'Minimum delivery time: 10 working days',
+                'section5.title': 'Section 5: Notes / Special Features',
+                'field.competitor': 'Competitor / Existing Supplier',
+                'field.targetprice': 'Target Price',
+                'placeholder.targetprice': 'e.g. 1,500 €',
+                'option.competitor.none': '– Please select –',
+                'field.notes': 'Notes / Special Features',
+                'section6.title': 'Section 6: Minimum Information for Quote Start',
+                'section6.info.title': 'The following information is required for quote start:',
+                'section6.info.text': 'Customer contact, project, robot model, axis range, scope of delivery, delivery date.',
+                'section7.title': 'Section 7: Signatures',
+                'field.customer.signature': 'Customer / Contact Person',
+                'field.sales': 'Field Service',
+                'btn.reset': '🔄 Reset Form',
+                'btn.pdf': '📄 Create & Download PDF',
+                'placeholder.processor': 'Processor name',
+                'placeholder.region': 'e.g. EMEA, APAC, etc.',
+                'placeholder.company': 'Company name and location',
+                'placeholder.contact': 'Name and function of contact person',
+                'placeholder.phone': 'Phone and email',
+                'placeholder.project': 'Project name and project number',
+                'placeholder.robotmodel': 'e.g. ABB IRB 6760-200/3.2',
+                'placeholder.application': 'Other application',
+                'placeholder.notes': 'Further comments, special features or specific requirements',
+                'placeholder.signature': 'Name for signature',
+                'placeholder.sales': 'Field service employee name',
+                'error.processor': 'Please enter processor',
+                'error.company': 'Please enter company',
+                'error.contact': 'Please enter contact person',
+                'error.project': 'Please enter project',
+                'error.deliverydate': 'Please enter delivery date',
+                'error.robotmodel': 'Please enter robot model',
+                'error.axisrange': 'Please select at least one axis range',
+                'error.scope': 'Please select a scope of delivery',
+                'section6b.title': 'File Attachments',
+                'field.fileupload': 'Upload Images & Documents',
+                'file.upload.click': 'Click or drag files here',
+                'file.upload.hint': 'Supported types: Images (JPG, PNG, GIF), PDF, Word, Excel',
+                'file.list.title': 'Uploaded Files:',
+                'file.remove': 'Remove',
+                'alert.required': 'Please fill in all required fields (marked with *).',
+                'alert.reset': 'Do you really want to reset all inputs?',
+                'alert.success': 'PDF was successfully created!',
+                'alert.error': 'An error occurred while creating the PDF. Please try again.'
+            },
+            it: {
+                'header.title': 'LDC _ LÜTZE Dresspack Checkliste',
+                'header.subtitle': 'Richiesta Cliente per Elaborazione Tecnica',
+                'required.note': 'Campi obbligatori per avvio preventivo',
+                'section1.title': 'Sezione 1: Informazioni Generali',
+                'field.date': 'Data',
+                'field.processor': 'Elaboratore',
+                'field.region': 'Regione',
+                'section2.title': 'Sezione 2: Dati Cliente e Progetto',
+                'field.company': 'Azienda / Sede',
+                'field.contact': 'Persona di Contatto (Nome, Funzione, domande tecniche)',
+                'field.phone': 'Telefono / Email',
+                'field.project': 'Progetto (Nome / Numero)',
+                'field.simulation': 'Offrire dati di simulazione?',
+                'field.simulation.yes': 'Si',
+                'field.simulation.no': 'No',
+                'simulation.info': 'Nota: i dati di simulazione costano circa 900 EUR.',
+                'field.deliverydate': 'Data di Consegna Desiderata',
+                'section3.title': 'Sezione 3: Dati Robot',
+                'field.robotmodel': 'Produttore / Modello Robot',
+                'field.application': 'Applicazione',
+                'field.application.select': '-- Si prega di selezionare --',
+                'app.cat1': '1. Manipolazione (Materiale & Parti)',
+                'app.cat1.1': 'Manipolazione Materiale',
+                'app.cat1.2': 'Carico Macchine (Machine Tending)',
+                'app.cat1.3': 'Pallettizzazione / Depallettizzazione',
+                'app.cat1.4': 'Prelievo Ordini / Pick & Place',
+                'app.cat1.5': 'Smistamento e Separazione',
+                'app.cat1.6': 'Logistica / Intralogistica',
+                'app.cat2': '2. Giunzione',
+                'app.cat2.1': 'Saldatura (Arco, Punto, Laser)',
+                'app.cat2.2': 'Incollaggio, Sigillatura, Dispensa',
+                'app.cat2.3': 'Brasatura',
+                'app.cat3': '3. Lavorazione / Superfici',
+                'app.cat3.1': 'Lavorazione / Taglio (Fresatura, Foratura, Segatura, Laser)',
+                'app.cat3.2': 'Sbavatura, Molatura, Lucidatura',
+                'app.cat3.3': 'Verniciatura e altri Rivestimenti',
+                'app.cat4': '4. Assemblaggio',
+                'app.cat4.1': 'Avvitatura, Giunzione, Inserimento, Aggancio',
+                'app.cat4.2': 'Assemblaggio Elettronica, Popolamento',
+                'app.cat5': '5. Ispezione / Altro',
+                'app.cat5.1': 'Controllo Qualità / Misurazione / Ispezione Ottica',
+                'app.cat5.2': 'Processi Speciali (Fusione, Camera Bianca, Alimentare, Farmaceutico)',
+                'section4.title': 'Sezione 4: Selezione (si prega di selezionare)',
+                'field.axisrange': 'Intervallo Asse',
+                'field.axis.1-2': 'Asse Robot 1–2',
+                'field.axis.1-3': 'Asse Robot 1–3',
+                'field.axis.2-6': 'Asse Robot 2–6',
+                'field.axis.3-6': 'Asse Robot 3–6',
+                'field.scope': 'Ambito di Consegna',
+                'field.scope.nocables': 'Senza Cavi',
+                'field.scope.assembled': 'Assemblato',
+                'field.scope.installed': 'Assemblato incl. Installazione',
+                'field.assembly.data': 'Dati di Assemblaggio',
+                'field.assembly.data.sent': 'I dati verranno inviati',
+                'field.assembly.data.direct': 'Inserire i dati direttamente',
+                'field.assembly.details': 'Dettagli di Assemblaggio',
+                'field.assembly.location': 'Luogo di Installazione',
+                'placeholder.assembly.details': 'ad es. lunghezze cavi, tipi connettori, sezioni fili, ecc.',
+                'placeholder.assembly.location': 'Indirizzo/luogo dove si svolgerà l\'installazione',
+                'error.assembly.data': 'Si prega di selezionare come verranno forniti i dati di assemblaggio',
+                'error.assembly.details': 'Si prega di inserire i dettagli di assemblaggio',
+                'error.assembly.location': 'Si prega di inserire il luogo di installazione',
+                'field.quantity': 'Quantità',
+                'placeholder.quantity': 'Numero di robot',
+                'error.quantity': 'Si prega di inserire la quantità',
+                'quantity.info': 'Nota: Da 10 pezzi → Tempo di consegna su richiesta',
+                'deliverytime.info.nocables': 'Tempo minimo di consegna: 3 giorni lavorativi',
+                'deliverytime.info.assembled': 'Tempo minimo di consegna: 10 giorni lavorativi',
+                'section5.title': 'Sezione 5: Note / Caratteristiche Speciali',
+                'field.competitor': 'Concorrente / Fornitore esistente',
+                'field.targetprice': 'Prezzo Obiettivo',
+                'placeholder.targetprice': 'es. 1.500 €',
+                'option.competitor.none': '– Selezionare –',
+                'field.notes': 'Note / Caratteristiche Speciali',
+                'section6.title': 'Sezione 6: Informazioni Minime per Avvio Preventivo',
+                'section6.info.title': 'Le seguenti informazioni sono necessarie per avviare il preventivo:',
+                'section6.info.text': 'Contatto cliente, progetto, modello robot, intervallo asse, ambito consegna, data consegna.',
+                'section7.title': 'Sezione 7: Firme',
+                'field.customer.signature': 'Cliente / Persona di Contatto',
+                'field.sales': 'Servizio Esterno',
+                'btn.reset': '🔄 Ripristina Modulo',
+                'btn.pdf': '📄 Crea e Scarica PDF',
+                'placeholder.processor': 'Nome elaboratore',
+                'placeholder.region': 'ad es. EMEA, APAC, ecc.',
+                'placeholder.company': 'Nome azienda e sede',
+                'placeholder.contact': 'Nome e funzione della persona di contatto',
+                'placeholder.phone': 'Telefono ed email',
+                'placeholder.project': 'Nome progetto e numero progetto',
+                'placeholder.robotmodel': 'ad es. ABB IRB 6760-200/3.2',
+                'placeholder.application': 'Altra applicazione',
+                'placeholder.notes': 'Ulteriori commenti, caratteristiche speciali o requisiti specifici',
+                'placeholder.signature': 'Nome per firma',
+                'placeholder.sales': 'Nome dipendente servizio esterno',
+                'error.processor': 'Si prega di inserire elaboratore',
+                'error.company': 'Si prega di inserire azienda',
+                'error.contact': 'Si prega di inserire persona di contatto',
+                'error.project': 'Si prega di inserire progetto',
+                'error.deliverydate': 'Si prega di inserire data di consegna',
+                'error.robotmodel': 'Si prega di inserire modello robot',
+                'error.axisrange': 'Si prega di selezionare almeno un intervallo asse',
+                'error.scope': 'Si prega di selezionare un ambito di consegna',
+                'section6b.title': 'Allegati File',
+                'field.fileupload': 'Carica Immagini e Documenti',
+                'file.upload.click': 'Clicca o trascina file qui',
+                'file.upload.hint': 'Tipi supportati: Immagini (JPG, PNG, GIF), PDF, Word, Excel',
+                'file.list.title': 'File Caricati:',
+                'file.remove': 'Rimuovi',
+                'alert.required': 'Si prega di compilare tutti i campi obbligatori (contrassegnati con *).',
+                'alert.reset': 'Vuoi davvero ripristinare tutti gli inserimenti?',
+                'alert.success': 'PDF creato con successo!',
+                'alert.error': 'Si è verificato un errore durante la creazione del PDF. Riprova.'
+            },
+            fr: {
+                'header.title': 'LDC _ LÜTZE Dresspack Checkliste',
+                'header.subtitle': 'Demande Client pour Élaboration Technique',
+                'required.note': 'Champs obligatoires pour démarrage devis',
+                'section1.title': 'Section 1 : Informations Générales',
+                'field.date': 'Date',
+                'field.processor': 'Opérateur',
+                'field.region': 'Région',
+                'section2.title': 'Section 2 : Données Client et Projet',
+                'field.company': 'Entreprise / Site',
+                'field.contact': 'Personne de Contact (Nom, Fonction, questions techniques)',
+                'field.phone': 'Téléphone / Email',
+                'field.projectname': 'Nom du Projet',
+                'field.simulation': 'Proposer données de simulation ?',
+                'field.simulation.yes': 'Oui',
+                'field.simulation.no': 'Non',
+                'simulation.info': 'Note : les données de simulation coûtent environ 900 EUR.',
+                'field.projectnumber': 'Numéro de Projet (Client / Interne)',
+                'field.deliverydate': 'Date de Livraison Souhaitée',
+                'section3.title': 'Section 3 : Données Robot',
+                'field.robotmodel': 'Fabricant / Modèle Robot',
+                'field.application': 'Application',
+                'field.application.select': '-- Veuillez sélectionner --',
+                'app.cat1': '1. Manutention (Matériel & Pièces)',
+                'app.cat1.1': 'Manutention de Matériaux',
+                'app.cat1.2': 'Alimentation de Machines (Machine Tending)',
+                'app.cat1.3': 'Palettisation / Dépalettisation',
+                'app.cat1.4': 'Préparation Commandes / Pick & Place',
+                'app.cat1.5': 'Tri et Séparation',
+                'app.cat1.6': 'Logistique / Intralogistique',
+                'app.cat2': '2. Assemblage',
+                'app.cat2.1': 'Soudage (Arc, Point, Laser)',
+                'app.cat2.2': 'Collage, Étanchéité, Distribution',
+                'app.cat2.3': 'Brasage',
+                'app.cat3': '3. Usinage / Surfaces',
+                'app.cat3.1': 'Usinage / Découpe (Fraisage, Perçage, Sciage, Laser)',
+                'app.cat3.2': 'Ébavurage, Meulage, Polissage',
+                'app.cat3.3': 'Peinture et autres Revêtements',
+                'app.cat4': '4. Montage',
+                'app.cat4.1': 'Vissage, Assemblage, Enfichage, Clipsage',
+                'app.cat4.2': 'Montage Électronique, Peuplement',
+                'app.cat5': '5. Contrôle / Autre',
+                'app.cat5.1': 'Contrôle Qualité / Mesure / Inspection Optique',
+                'app.cat5.2': 'Procédés Spéciaux (Coulée, Salle Blanche, Alimentaire, Pharma)',
+                'section4.title': 'Section 4 : Sélection (veuillez cocher)',
+                'field.axisrange': 'Plage d\'Axes',
+                'field.axis.1-2': 'Axes Robot 1–2',
+                'field.axis.1-3': 'Axes Robot 1–3',
+                'field.axis.2-6': 'Axes Robot 2–6',
+                'field.axis.3-6': 'Axes Robot 3–6',
+                'field.scope': 'Étendue de Livraison',
+                'field.scope.nocables': 'Sans Câbles',
+                'field.scope.assembled': 'Assemblé',
+                'field.scope.installed': 'Assemblé incl. Installation',
+                'field.assembly.data': 'Données d\'Assemblage',
+                'field.assembly.data.sent': 'Les données seront envoyées',
+                'field.assembly.data.direct': 'Saisir les données directement',
+                'field.assembly.details': 'Détails d\'Assemblage',
+                'field.assembly.location': 'Lieu d\'Installation',
+                'placeholder.assembly.details': 'par ex. longueurs de câbles, types de connecteurs, sections de fils, etc.',
+                'placeholder.assembly.location': 'Adresse/lieu où l\'installation aura lieu',
+                'error.assembly.data': 'Veuillez sélectionner comment les données d\'assemblage seront fournies',
+                'error.assembly.details': 'Veuillez saisir les détails d\'assemblage',
+                'error.assembly.location': 'Veuillez saisir le lieu d\'installation',
+                'field.quantity': 'Quantité',
+                'placeholder.quantity': 'Nombre de robots',
+                'error.quantity': 'Veuillez saisir la quantité',
+                'quantity.info': 'Note : À partir de 10 pièces → Délai de livraison sur demande',
+                'deliverytime.info.nocables': 'Délai de livraison minimum : 3 jours ouvrés',
+                'deliverytime.info.assembled': 'Délai de livraison minimum : 10 jours ouvrés',
+                'section5.title': 'Section 5 : Notes / Particularités',
+                'field.competitor': 'Concurrent / Fournisseur existant',
+                'field.targetprice': 'Prix Cible',
+                'placeholder.targetprice': 'p.ex. 1 500 €',
+                'option.competitor.none': '– Veuillez sélectionner –',
+                'field.notes': 'Notes / Particularités',
+                'section6.title': 'Section 6 : Informations Minimales pour Démarrage Devis',
+                'section6.info.title': 'Les informations suivantes sont requises pour démarrer le devis :',
+                'section6.info.text': 'Contact client, nom projet, numéro projet, modèle robot, plage axes, étendue livraison, date livraison.',
+                'section7.title': 'Section 7 : Signatures',
+                'field.customer.signature': 'Client / Personne de Contact',
+                'field.sales': 'Service Externe',
+                'btn.reset': '🔄 Réinitialiser Formulaire',
+                'btn.pdf': '📄 Créer et Télécharger PDF',
+                'placeholder.processor': 'Nom de l\'opérateur',
+                'placeholder.region': 'par ex. EMEA, APAC, etc.',
+                'placeholder.company': 'Nom de l\'entreprise et site',
+                'placeholder.contact': 'Nom et fonction de la personne de contact',
+                'placeholder.phone': 'Téléphone et email',
+                'placeholder.projectname': 'Désignation du projet',
+                'placeholder.projectnumber': 'ID ou numéro de projet',
+                'placeholder.robotmodel': 'par ex. ABB IRB 6760-200/3.2',
+                'placeholder.application': 'Autre application',
+                'placeholder.notes': 'Commentaires supplémentaires, particularités ou exigences spécifiques',
+                'placeholder.signature': 'Nom pour signature',
+                'placeholder.sales': 'Nom employé service externe',
+                'error.processor': 'Veuillez saisir l\'opérateur',
+                'error.company': 'Veuillez saisir l\'entreprise',
+                'error.contact': 'Veuillez saisir la personne de contact',
+                'error.projectname': 'Veuillez saisir le nom du projet',
+                'error.projectnumber': 'Veuillez saisir le numéro de projet',
+                'error.deliverydate': 'Veuillez saisir la date de livraison',
+                'error.robotmodel': 'Veuillez saisir le modèle de robot',
+                'error.axisrange': 'Veuillez sélectionner au moins une plage d\'axes',
+                'error.scope': 'Veuillez sélectionner une étendue de livraison',
+                'section6b.title': 'Pièces Jointes',
+                'field.fileupload': 'Télécharger Images et Documents',
+                'file.upload.click': 'Cliquez ou glissez les fichiers ici',
+                'file.upload.hint': 'Types supportés: Images (JPG, PNG, GIF), PDF, Word, Excel',
+                'file.list.title': 'Fichiers Téléchargés:',
+                'file.remove': 'Supprimer',
+                'alert.required': 'Veuillez remplir tous les champs obligatoires (marqués avec *).',
+                'alert.reset': 'Voulez-vous vraiment réinitialiser toutes les saisies ?',
+                'alert.success': 'PDF créé avec succès !',
+                'alert.error': 'Une erreur s\'est produite lors de la création du PDF. Veuillez réessayer.'
+            },
+            zh: {
+                'header.title': 'LDC _ LÜTZE Dresspack Checkliste',
+                'header.subtitle': '技术开发客户请求',
+                'required.note': '报价开始的必填字段',
+                'section1.title': '第1部分：常规信息',
+                'field.date': '日期',
+                'field.processor': '处理者',
+                'field.region': '区域',
+                'section2.title': '第2部分：客户和项目数据',
+                'field.company': '公司/地点',
+                'field.contact': '联系人（姓名、职能、技术问题）',
+                'field.phone': '电话/电子邮件',
+                'field.projectname': '项目名称',
+                'field.projectnumber': '项目编号（客户/内部）',
+                'field.simulation': '提供仿真数据？',
+                'field.simulation.yes': '是',
+                'field.simulation.no': '否',
+                'simulation.info': '提示：仿真数据费用约为900欧元。',
+                'field.deliverydate': '期望交货日期',
+                'section3.title': '第3部分：机器人数据',
+                'field.robotmodel': '机器人制造商/型号',
+                'field.application': '应用',
+                'field.application.select': '-- 请选择 --',
+                'app.cat1': '1. 搬运（物料和零件）',
+                'app.cat1.1': '物料搬运',
+                'app.cat1.2': '机床上下料',
+                'app.cat1.3': '堆垛/拆垛',
+                'app.cat1.4': '拣货/拾取放置',
+                'app.cat1.5': '分拣和分离',
+                'app.cat1.6': '物流/内部物流',
+                'app.cat2': '2. 连接',
+                'app.cat2.1': '焊接（电弧、点焊、激光）',
+                'app.cat2.2': '胶合、密封、涂胶',
+                'app.cat2.3': '钎焊',
+                'app.cat3': '3. 加工/表面',
+                'app.cat3.1': '机械加工/切割（铣削、钻孔、锯切、激光）',
+                'app.cat3.2': '去毛刺、研磨、抛光',
+                'app.cat3.3': '喷漆和其他涂层',
+                'app.cat4': '4. 装配',
+                'app.cat4.1': '拧紧、连接、插入、卡扣',
+                'app.cat4.2': '电子装配、灌装',
+                'app.cat5': '5. 检测/其他',
+                'app.cat5.1': '质量检测/测量/光学检测',
+                'app.cat5.2': '特殊工艺（铸造、洁净室、食品、制药）',
+                'section4.title': '第4部分：选择（请勾选）',
+                'field.axisrange': '轴范围',
+                'field.axis.1-2': '机器人轴1-2',
+                'field.axis.1-3': '机器人轴1-3',
+                'field.axis.2-6': '机器人轴2-6',
+                'field.axis.3-6': '机器人轴3-6',
+                'field.scope': '交付范围',
+                'field.scope.nocables': '不含电缆',
+                'field.scope.assembled': '已装配',
+                'field.scope.installed': '已装配含安装',
+                'field.assembly.data': '装配数据',
+                'field.assembly.data.sent': '数据将被发送',
+                'field.assembly.data.direct': '直接输入数据',
+                'field.assembly.details': '装配细节',
+                'field.assembly.location': '安装地点',
+                'placeholder.assembly.details': '例如：电缆长度、连接器类型、线规等',
+                'placeholder.assembly.location': '安装将进行的地址/地点',
+                'error.assembly.data': '请选择如何提供装配数据',
+                'error.assembly.details': '请输入装配细节',
+                'error.assembly.location': '请输入安装地点',
+                'field.quantity': '数量',
+                'placeholder.quantity': '机器人数量',
+                'error.quantity': '请输入数量',
+                'quantity.info': '提示：从10件起 → 交货时间根据要求',
+                'deliverytime.info.nocables': '最短交货时间：3个工作日',
+                'deliverytime.info.assembled': '最短交货时间：10个工作日',
+                'section5.title': '第5部分：备注/特殊功能',
+                'field.competitor': '竞争对手 / 现有供应商',
+                'field.targetprice': '目标价格',
+                'placeholder.targetprice': '例如 1.500 €',
+                'option.competitor.none': '– 请选择 –',
+                'field.notes': '备注/特殊功能',
+                'section6.title': '第6部分：报价开始所需最小信息',
+                'section6.info.title': '报价开始需要以下信息：',
+                'section6.info.text': '客户联系方式、项目名称、项目编号、机器人型号、轴范围、交付范围、交货日期。',
+                'section7.title': '第7部分：签名',
+                'field.customer.signature': '客户/联系人',
+                'field.sales': '外勤服务',
+                'btn.reset': '🔄 重置表格',
+                'btn.pdf': '📄 创建并下载PDF',
+                'placeholder.processor': '处理者姓名',
+                'placeholder.region': '例如EMEA、APAC等',
+                'placeholder.company': '公司名称和地点',
+                'placeholder.contact': '联系人姓名和职能',
+                'placeholder.phone': '电话和电子邮件',
+                'placeholder.projectname': '项目名称',
+                'placeholder.projectnumber': '项目ID或编号',
+                'placeholder.robotmodel': '例如ABB IRB 6760-200/3.2',
+                'placeholder.application': '其他应用',
+                'placeholder.notes': '进一步评论、特殊功能或具体要求',
+                'placeholder.signature': '签名姓名',
+                'placeholder.sales': '外勤服务员工姓名',
+                'error.processor': '请输入处理者',
+                'error.company': '请输入公司',
+                'error.contact': '请输入联系人',
+                'error.projectname': '请输入项目名称',
+                'error.projectnumber': '请输入项目编号',
+                'error.deliverydate': '请输入交货日期',
+                'error.robotmodel': '请输入机器人型号',
+                'error.axisrange': '请至少选择一个轴范围',
+                'error.scope': '请选择一个交付范围',
+                'section6b.title': '文件附件',
+                'field.fileupload': '上传图像和文档',
+                'file.upload.click': '点击或将文件拖到此处',
+                'file.upload.hint': '支持的类型：图像 (JPG、PNG、GIF)、PDF、Word、Excel',
+                'file.list.title': '已上传的文件：',
+                'file.remove': '删除',
+                'alert.required': '请填写所有必填字段（标有*）。',
+                'alert.reset': '您确定要重置所有输入吗？',
+                'alert.success': 'PDF创建成功！',
+                'alert.error': '创建PDF时发生错误。请重试。'
+            },
+            hi: {
+                'header.title': 'LDC _ LÜTZE Dresspack Checkliste',
+                'header.subtitle': 'तकनीकी विस्तार के लिए ग्राहक अनुरोध',
+                'required.note': 'उद्धरण शुरू के लिए आवश्यक फ़ील्ड',
+                'section1.title': 'अनुभाग 1: सामान्य जानकारी',
+                'field.date': 'तारीख',
+                'field.processor': 'प्रोसेसर',
+                'field.region': 'क्षेत्र',
+                'section2.title': 'अनुभाग 2: ग्राहक और परियोजना डेटा',
+                'field.company': 'कंपनी / स्थान',
+                'field.contact': 'संपर्क व्यक्ति (नाम, कार्य, तकनीकी प्रश्न)',
+                'field.phone': 'फ़ोन / ईमेल',
+                'field.projectname': 'परियोजना का नाम',
+                'field.projectnumber': 'परियोजना संख्या (ग्राहक / आंतरिक)',
+                'field.simulation': 'सिमुलेशन डेटा प्रदान करें?',
+                'field.simulation.yes': 'हां',
+                'field.simulation.no': 'नहीं',
+                'simulation.info': 'नोट: सिमुलेशन डेटा की लागत लगभग 900 EUR है।',
+                'field.deliverydate': 'वांछित वितरण तिथि',
+                'section3.title': 'अनुभाग 3: रोबोट डेटा',
+                'field.robotmodel': 'रोबोट निर्माता / मॉडल',
+                'field.application': 'अनुप्रयोग',
+                'field.application.select': '-- कृपया चुनें --',
+                'app.cat1': '1. हैंडलिंग (सामग्री और पुर्जे)',
+                'app.cat1.1': 'सामग्री हैंडलिंग',
+                'app.cat1.2': 'मशीन टेंडिंग',
+                'app.cat1.3': 'पैलेटाइजिंग / डीपैलेटाइजिंग',
+                'app.cat1.4': 'ऑर्डर पिकिंग / पिक एंड प्लेस',
+                'app.cat1.5': 'सॉर्टिंग और सेपरेशन',
+                'app.cat1.6': 'लॉजिस्टिक्स / इंट्रालॉजिस्टिक्स',
+                'app.cat2': '2. जॉइनिंग',
+                'app.cat2.1': 'वेल्डिंग (आर्क, स्पॉट, लेजर)',
+                'app.cat2.2': 'ग्लूइंग, सीलिंग, डिस्पेंसिंग',
+                'app.cat2.3': 'सोल्डरिंग',
+                'app.cat3': '3. मशीनिंग / सतहें',
+                'app.cat3.1': 'मशीनिंग / कटिंग (मिलिंग, ड्रिलिंग, सॉइंग, लेजर)',
+                'app.cat3.2': 'डिबरिंग, ग्राइंडिंग, पॉलिशिंग',
+                'app.cat3.3': 'पेंटिंग और अन्य कोटिंग्स',
+                'app.cat4': '4. असेंबली',
+                'app.cat4.1': 'स्क्रूइंग, जॉइनिंग, प्लगिंग, क्लिपिंग',
+                'app.cat4.2': 'इलेक्ट्रॉनिक्स असेंबली, पॉप्युलेटिंग',
+                'app.cat5': '5. परीक्षण / अन्य',
+                'app.cat5.1': 'गुणवत्ता निरीक्षण / माप / ऑप्टिकल निरीक्षण',
+                'app.cat5.2': 'विशेष प्रक्रियाएं (कास्टिंग, क्लीनरूम, खाद्य, फार्मा)',
+                'section4.title': 'अनुभाग 4: चयन (कृपया जांचें)',
+                'field.axisrange': 'अक्ष सीमा',
+                'field.axis.1-2': 'रोबोट अक्ष 1–2',
+                'field.axis.1-3': 'रोबोट अक्ष 1–3',
+                'field.axis.2-6': 'रोबोट अक्ष 2–6',
+                'field.axis.3-6': 'रोबोट अक्ष 3–6',
+                'field.scope': 'वितरण का दायरा',
+                'field.scope.nocables': 'केबल के बिना',
+                'field.scope.assembled': 'असेंबल किया हुआ',
+                'field.scope.installed': 'स्थापना के साथ असेंबल',
+                'field.assembly.data': 'असेंबली डेटा',
+                'field.assembly.data.sent': 'डेटा भेजा जाएगा',
+                'field.assembly.data.direct': 'सीधे डेटा दर्ज करें',
+                'field.assembly.details': 'असेंबली विवरण',
+                'field.assembly.location': 'स्थापना स्थान',
+                'placeholder.assembly.details': 'जैसे कि केबल लंबाई, कनेक्टर प्रकार, वायर गेज, आदि',
+                'placeholder.assembly.location': 'पता/स्थान जहां स्थापना होगी',
+                'error.assembly.data': 'कृपया चयन करें कि असेंबली डेटा कैसे प्रदान किया जाएगा',
+                'error.assembly.details': 'कृपया असेंबली विवरण दर्ज करें',
+                'error.assembly.location': 'कृपया स्थापना स्थान दर्ज करें',
+                'field.quantity': 'मात्रा',
+                'placeholder.quantity': 'रोबोट की संख्या',
+                'error.quantity': 'कृपया मात्रा दर्ज करें',
+                'quantity.info': 'नोट: 10 टुकड़ों से → डिलीवरी समय अनुरोध पर',
+                'deliverytime.info.nocables': 'यूनतम वितरण समय: 3 कार्य दिवस',
+                'deliverytime.info.assembled': 'यूनतम वितरण समय: 10 कार्य दिवस',
+                'section5.title': 'अनुभाग 5: टिप्पणियाँ / विशेष विशेषताएं',
+                'field.competitor': 'प्रतिस्पर्धी / मौजूदा आपूर्तिकर्ता',
+                'field.targetprice': 'लक्ष्य मूल्य',
+                'placeholder.targetprice': 'उदा. 1.500 €',
+                'option.competitor.none': '– कृपया चुनें –',
+                'field.notes': 'टिप्पणियाँ / विशेष विशेषताएं',
+                'section6.title': 'अनुभाग 6: उद्धरण शुरू के लिए न्यूनतम जानकारी',
+                'section6.info.title': 'उद्धरण शुरू करने के लिए निम्नलिखित जानकारी आवश्यक है:',
+                'section6.info.text': 'ग्राहक संपर्क, परियोजना नाम, परियोजना संख्या, रोबोट मॉडल, अक्ष सीमा, वितरण दायरा, वितरण तिथि।',
+                'section7.title': 'अनुभाग 7: हस्ताक्षर',
+                'field.customer.signature': 'ग्राहक / संपर्क व्यक्ति',
+                'field.sales': 'फील्ड सेवा',
+                'btn.reset': '🔄 फॉर्म रीसेट करें',
+                'btn.pdf': '📄 PDF बनाएं और डाउनलोड करें',
+                'placeholder.processor': 'प्रोसेसर नाम',
+                'placeholder.region': 'जैसे EMEA, APAC, आदि।',
+                'placeholder.company': 'कंपनी का नाम और स्थान',
+                'placeholder.contact': 'संपर्क व्यक्ति का नाम और कार्य',
+                'placeholder.phone': 'फ़ोन और ईमेल',
+                'placeholder.projectname': 'परियोजना पदनाम',
+                'placeholder.projectnumber': 'परियोजना ID या संख्या',
+                'placeholder.robotmodel': 'जैसे ABB IRB 6760-200/3.2',
+                'placeholder.application': 'अन्य अनुप्रयोग',
+                'placeholder.notes': 'अतिरिक्त टिप्पणियाँ, विशेष विशेषताएं या विशिष्ट आवश्यकताएं',
+                'placeholder.signature': 'हस्ताक्षर के लिए नाम',
+                'placeholder.sales': 'फील्ड सेवा कर्मचारी का नाम',
+                'error.processor': 'कृपया प्रोसेसर दर्ज करें',
+                'error.company': 'कृपया कंपनी दर्ज करें',
+                'error.contact': 'कृपया संपर्क व्यक्ति दर्ज करें',
+                'error.projectname': 'कृपया परियोजना का नाम दर्ज करें',
+                'error.projectnumber': 'कृपया परियोजना संख्या दर्ज करें',
+                'error.deliverydate': 'कृपया वितरण तिथि दर्ज करें',
+                'error.robotmodel': 'कृपया रोबोट मॉडल दर्ज करें',
+                'error.axisrange': 'कृपया कम से कम एक अक्ष सीमा चुनें',
+                'error.scope': 'कृपया एक वितरण का दायरा चुनें',
+                'section6b.title': 'फ़ाइल संलग्नताएं',
+                'field.fileupload': 'छवियां और दस्तावेज़ अपलोड करें',
+                'file.upload.click': 'यहां क्लिक करें या फ़ाइलें खींचें',
+                'file.upload.hint': 'समर्थित प्रकार: छवियां (JPG, PNG, GIF), PDF, Word, Excel',
+                'file.list.title': 'अपलोड की गई फ़ाइलें:',
+                'file.remove': 'हटाएं',
+                'alert.required': 'कृपया सभी आवश्यक फ़ील्ड भरें (*से चिह्नित)।',
+                'alert.reset': 'क्या आप वास्तव में सभी इनपुट रीसेट करना चाहते हैं?',
+                'alert.success': 'PDF सफलतापूर्वक बनाया गया!',
+                'alert.error': 'PDF बनाते समय एक त्रुटि हुई। कृपया पुनः प्रयास करें।'
+            }
+        };
+
+        // Aktuelle Sprache (Standard: Deutsch)
+        let currentLang = localStorage.getItem('selectedLanguage') || 'de';
+
+        // Sprache wechseln
+        function changeLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('selectedLanguage', lang);
+            
+            // Flaggen aktualisieren
+            document.querySelectorAll('.lang-flag').forEach(flag => {
+                flag.classList.remove('active');
+                if (flag.dataset.lang === lang) {
+                    flag.classList.add('active');
+                }
+            });
+            
+            // Alle Texte übersetzen
+            updateTexts();
+        }
+
+        // Texte aktualisieren
+        function updateTexts() {
+            const t = translations[currentLang];
+            
+            // data-i18n Attribute für alle Elemente
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+            
+            // Platzhalter
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (t[key]) {
+                    el.placeholder = t[key];
+                }
+            });
+
+            // Validierungsfehler aktualisieren
+            document.querySelectorAll('.validation-error[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+        }
+
+        // ===== DATEI-UPLOAD FUNKTIONEN =====
+        let uploadedFiles = [];
+        
+        // Dateityp bestimmen
+        function getFileIcon(fileName) {
+            const ext = fileName.split('.').pop().toLowerCase();
+            const icons = {
+                'pdf': '📕',
+                'doc': '📄', 'docx': '📄',
+                'xls': '📊', 'xlsx': '📊',
+                'jpg': '🖼️', 'jpeg': '🖼️', 'png': '🖼️', 'gif': '🖼️'
+            };
+            return icons[ext] || '📎';
+        }
+
+        // Dateiformat validieren
+        function isValidFileType(fileName) {
+            const validTypes = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'gif'];
+            const ext = fileName.split('.').pop().toLowerCase();
+            return validTypes.includes(ext);
+        }
+
+        // Dateigröße formatieren
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Datei hinzufügen
+        function addFile(file) {
+            if (!isValidFileType(file.name)) {
+                alert('Dateityp nicht unterstützt: ' + file.name);
+                return;
+            }
+
+            // Dateiduplifikate verhindern
+            if (uploadedFiles.some(f => f.name === file.name && f.size === file.size)) {
+                alert('Diese Datei wurde bereits hinzugefügt.');
+                return;
+            }
+
+            uploadedFiles.push({
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                file: file,
+                id: Date.now() + Math.random()
+            });
+
+            updateFileList();
+        }
+
+        // Dateiliste aktualisieren
+        function updateFileList() {
+            const fileList = document.getElementById('fileList');
+            const imagePreview = document.getElementById('imagePreview');
+            const fileListContainer = document.getElementById('fileListContainer');
+            
+            if (!fileList || !imagePreview || !fileListContainer) {
+                console.warn('File list elements not found');
+                return;
+            }
+
+            fileList.innerHTML = '';
+            imagePreview.innerHTML = '';
+
+            if (uploadedFiles.length === 0) {
+                fileListContainer.style.display = 'none';
+                return;
+            }
+
+            fileListContainer.style.display = 'block';
+
+            uploadedFiles.forEach((file, index) => {
+                // Dateiitem
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                const removeText = translations[currentLang]['file.remove'] || 'Entfernen';
+                fileItem.innerHTML = `
+                    <div class="file-item-info">
+                        <span class="file-icon">${getFileIcon(file.name)}</span>
+                        <div class="file-details">
+                            <span class="file-name">${file.name}</span>
+                            <span class="file-size">${formatFileSize(file.size)}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="file-remove-btn" onclick="removeFile(${file.id})">✕ ${removeText}</button>
+                `;
+                fileList.appendChild(fileItem);
+
+                // Bildvorschau
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const preview = document.createElement('div');
+                        preview.className = 'preview-item';
+                        preview.title = file.name;
+                        preview.innerHTML = `<img src="${e.target.result}" alt="${file.name}">`;
+                        imagePreview.appendChild(preview);
+                    };
+                    reader.readAsDataURL(file.file);
+                }
+            });
+        }
+
+        // Datei entfernen
+        function removeFile(fileId) {
+            uploadedFiles = uploadedFiles.filter(f => f.id !== fileId);
+            updateFileList();
+        }
+
+        // Datei-Upload area - Drag & Drop
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('fileUploadArea');
+            const fileInput = document.getElementById('fileInput');
+            
+            if (!uploadArea || !fileInput) {
+                console.warn('File upload elements not found');
+                return;
+            }
+
+            // Datei auswählen
+            fileInput.addEventListener('change', (e) => {
+                Array.from(e.target.files).forEach(file => {
+                    addFile(file);
+                });
+                fileInput.value = ''; // Setzt Input zurück
+            });
+
+            // Drag & Drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('drag-over');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('drag-over');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+                Array.from(e.dataTransfer.files).forEach(file => {
+                    addFile(file);
+                });
+            });
+        }
+
+        // Datum auf heute setzen
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sprache initialisieren
+            changeLanguage(currentLang);
+
+            // Datei-Upload initialisieren
+            setupFileUpload();
+            setupSimulationToggle();
+            setupLieferumfangToggle();
+            setupMinDeliveryDate();
+            
+            const heute = new Date().toISOString().split('T')[0];
+            document.getElementById('datum').value = heute;
+        });
+
+        function setupSimulationToggle() {
+            const simulationRadios = document.querySelectorAll('input[name="simulation"]');
+            simulationRadios.forEach(radio => {
+                radio.addEventListener('change', updateSimulationInfo);
+            });
+            updateSimulationInfo();
+        }
+
+        function setupLieferumfangToggle() {
+            const lieferumfangRadios = document.querySelectorAll('input[name="lieferumfang"]');
+            lieferumfangRadios.forEach(radio => {
+                radio.addEventListener('change', updateLieferumfangFields);
+            });
+
+            const konfRadios = document.querySelectorAll('input[name="konfektionierungsdaten"]');
+            konfRadios.forEach(radio => {
+                radio.addEventListener('change', updateKonfektionierungFields);
+            });
+
+            updateLieferumfangFields();
+            updateKonfektionierungFields();
+        }
+
+        function updateLieferumfangFields() {
+            const konfContainer = document.getElementById('konfektionierung-details');
+            const konfText = document.getElementById('konfektionierung-textfeld');
+            const montageContainer = document.getElementById('montage-ort-container');
+            const selected = document.querySelector('input[name="lieferumfang"]:checked');
+
+            const isKonfektioniert = selected && (selected.value === 'Konfektioniert' || selected.value === 'Konfektioniert inkl. Montage');
+            const isMontage = selected && selected.value === 'Konfektioniert inkl. Montage';
+
+            if (konfContainer) {
+                konfContainer.style.display = isKonfektioniert ? 'block' : 'none';
+            }
+            if (konfText) {
+                konfText.style.display = isKonfektioniert ? 'block' : 'none';
+            }
+            if (montageContainer) {
+                montageContainer.style.display = isMontage ? 'block' : 'none';
+            }
+
+            if (!isKonfektioniert) {
+                document.querySelectorAll('input[name="konfektionierungsdaten"]').forEach(el => el.checked = false);
+                const konfTextInput = document.getElementById('konfektionierung-details-text');
+                if (konfTextInput) konfTextInput.value = '';
+                const konfDataError = document.getElementById('error-konfektionierungsdaten');
+                const konfTextError = document.getElementById('error-konfektionierung-details');
+                if (konfDataError) konfDataError.style.display = 'none';
+                if (konfTextError) konfTextError.style.display = 'none';
+            }
+
+            if (!isMontage) {
+                const montageInput = document.getElementById('montage-ort');
+                if (montageInput) montageInput.value = '';
+                const montageError = document.getElementById('error-montage-ort');
+                if (montageError) montageError.style.display = 'none';
+            }
+        }
+
+        function updateKonfektionierungFields() {
+            const konfText = document.getElementById('konfektionierung-textfeld');
+            if (konfText && konfText.style.display === 'none') {
+                const konfTextInput = document.getElementById('konfektionierung-details-text');
+                if (konfTextInput) konfTextInput.value = '';
+            }
+        }
+
+        function updateSimulationInfo() {
+            const infoBox = document.getElementById('simulation-info');
+            const simulationYes = document.getElementById('simulation-yes');
+            if (!infoBox || !simulationYes) {
+                return;
+            }
+            infoBox.style.display = simulationYes.checked ? 'block' : 'none';
+        }
+
+        // Mindestlieferzeit berechnen und anzeigen
+        function setupMinDeliveryDate() {
+            const lieferumfangRadios = document.querySelectorAll('input[name="lieferumfang"]');
+            lieferumfangRadios.forEach(radio => {
+                radio.addEventListener('change', updateMinDeliveryDate);
+            });
+            updateMinDeliveryDate();
+        }
+
+        function updateMinDeliveryDate() {
+            const selected = document.querySelector('input[name="lieferumfang"]:checked');
+            const lieferzeitInfo = document.getElementById('lieferzeit-info');
+            const lieferzeitText = document.getElementById('lieferzeit-text');
+            const lieferterminInput = document.getElementById('liefertermin');
+
+            if (!selected || !lieferzeitInfo || !lieferzeitText || !lieferterminInput) {
+                return;
+            }
+
+            let minDays = 0;
+            let infoKey = '';
+
+            if (selected.value === 'Ohne Leitungen') {
+                minDays = 3;
+                infoKey = 'deliverytime.info.nocables';
+            } else if (selected.value === 'Konfektioniert' || selected.value === 'Konfektioniert inkl. Montage') {
+                minDays = 10;
+                infoKey = 'deliverytime.info.assembled';
+            }
+
+            if (minDays > 0) {
+                // Berechne Mindestliefertermin (nur Arbeitstage)
+                const minDate = addWorkingDays(new Date(), minDays);
+                const minDateStr = minDate.toISOString().split('T')[0];
+                lieferterminInput.min = minDateStr;
+
+                // Zeige Info-Box
+                const infoText = translations[currentLang][infoKey] || translations['de'][infoKey];
+                lieferzeitText.textContent = infoText;
+                lieferzeitInfo.style.display = 'block';
+            } else {
+                lieferterminInput.removeAttribute('min');
+                lieferzeitInfo.style.display = 'none';
+            }
+        }
+
+        // Arbeitstage hinzufügen (Samstag und Sonntag überspringen)
+        function addWorkingDays(startDate, daysToAdd) {
+            let currentDate = new Date(startDate);
+            let addedDays = 0;
+
+            while (addedDays < daysToAdd) {
+                currentDate.setDate(currentDate.getDate() + 1);
+                const dayOfWeek = currentDate.getDay();
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) { // 0 = Sonntag, 6 = Samstag
+                    addedDays++;
+                }
+            }
+
+            return currentDate;
+        }
+
+        // Validierungsfunktion
+        function validateForm() {
+            let isValid = true;
+            const requiredFields = [
+                { id: 'bearbeiter', errorId: 'error-bearbeiter' },
+                { id: 'firma', errorId: 'error-firma' },
+                { id: 'ansprechpartner', errorId: 'error-ansprechpartner' },
+                { id: 'projekt', errorId: 'error-projekt' },
+                { id: 'liefertermin', errorId: 'error-liefertermin' },
+                { id: 'robotermodell', errorId: 'error-robotermodell' }
+            ];
+
+            // Text- und Datumsfelder validieren
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field.id);
+                const error = document.getElementById(field.errorId);
+                
+                if (!element.value.trim()) {
+                    element.classList.add('error');
+                    error.style.display = 'block';
+                    isValid = false;
+                } else {
+                    element.classList.remove('error');
+                    error.style.display = 'none';
+                }
+            });
+
+            // Achsbereich validieren (mindestens eine Checkbox)
+            const achsbereichChecked = document.querySelectorAll('input[name="achsbereich"]:checked').length > 0;
+            const achsbereichError = document.getElementById('error-achsbereich');
+            if (!achsbereichChecked) {
+                achsbereichError.style.display = 'block';
+                isValid = false;
+            } else {
+                achsbereichError.style.display = 'none';
+            }
+
+            // Lieferumfang validieren (mindestens eine Checkbox)
+            const lieferumfangChecked = document.querySelectorAll('input[name="lieferumfang"]:checked').length > 0;
+            const lieferumfangError = document.getElementById('error-lieferumfang');
+            if (!lieferumfangChecked) {
+                lieferumfangError.style.display = 'block';
+                isValid = false;
+            } else {
+                lieferumfangError.style.display = 'none';
+            }
+
+            // Zusatzvalidierung für Konfektionierung
+            const lieferumfangSelection = document.querySelector('input[name="lieferumfang"]:checked');
+            const isKonfektioniert = lieferumfangSelection && (lieferumfangSelection.value === 'Konfektioniert' || lieferumfangSelection.value === 'Konfektioniert inkl. Montage');
+            const isMontage = lieferumfangSelection && lieferumfangSelection.value === 'Konfektioniert inkl. Montage';
+
+            if (isKonfektioniert) {
+                const konfDataSent = document.getElementById('daten-zugeschickt');
+                const konfDataDirect = document.getElementById('daten-direkt');
+                const konfTextInput = document.getElementById('konfektionierung-details-text');
+                const konfDataError = document.getElementById('error-konfektionierungsdaten');
+                const konfTextError = document.getElementById('error-konfektionierung-details');
+
+                const textValue = konfTextInput ? konfTextInput.value.trim() : '';
+                const sentChecked = konfDataSent && konfDataSent.checked;
+                const directChecked = konfDataDirect && konfDataDirect.checked;
+
+                if (!sentChecked && !textValue) {
+                    if (konfDataError) konfDataError.style.display = 'block';
+                    isValid = false;
+                } else if (konfDataError) {
+                    konfDataError.style.display = 'none';
+                }
+
+                if (directChecked && !textValue) {
+                    if (konfTextError) konfTextError.style.display = 'block';
+                    isValid = false;
+                } else if (konfTextError) {
+                    konfTextError.style.display = 'none';
+                }
+            }
+
+            if (isMontage) {
+                const montageInput = document.getElementById('montage-ort');
+                const montageError = document.getElementById('error-montage-ort');
+                if (!montageInput || !montageInput.value.trim()) {
+                    if (montageError) montageError.style.display = 'block';
+                    isValid = false;
+                } else if (montageError) {
+                    montageError.style.display = 'none';
+                }
+            }
+
+            return isValid;
+        }
+
+        // Formular zurücksetzen
+        function resetForm() {
+            if (confirm('Möchten Sie wirklich alle Eingaben zurücksetzen?')) {
+                document.getElementById('customerForm').reset();
+                const heute = new Date().toISOString().split('T')[0];
+                document.getElementById('datum').value = heute;
+                
+                // Fehler zurücksetzen
+                document.querySelectorAll('.form-control').forEach(el => el.classList.remove('error'));
+                document.querySelectorAll('.validation-error').forEach(el => el.style.display = 'none');
+                updateSimulationInfo();
+                
+                // Dateien löschen
+                uploadedFiles = [];
+                document.getElementById('fileInput').value = '';
+                updateFileList();
+
+                // Zusatzfelder zurücksetzen
+                document.querySelectorAll('input[name="konfektionierungsdaten"]').forEach(el => el.checked = false);
+                const konfTextInput = document.getElementById('konfektionierung-details-text');
+                if (konfTextInput) konfTextInput.value = '';
+                const montageInput = document.getElementById('montage-ort');
+                if (montageInput) montageInput.value = '';
+                updateLieferumfangFields();
+            }
+        }
+
+        function sanitizeForFilename(value) {
+            if (!value) return '';
+            return value
+                .toString()
+                .replace(/\s+/g, ' ')
+                .trim()
+                .replace(/[\\/:*?"<>|]+/g, '-')
+                .replace(/[^\w\- äöüÄÖÜß]+/g, '')
+                .replace(/\s+/g, '_')
+                .substring(0, 60);
+        }
+
+        function formatDateForFilename(dateString) {
+            if (!dateString) return '';
+            const parts = dateString.split('-');
+            if (parts.length !== 3) return '';
+            const year = parts[0].slice(-2);
+            const month = parts[1].padStart(2, '0');
+            const day = parts[2].padStart(2, '0');
+            return `${year}${month}${day}`;
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = (e) => reject(e);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // PDF als ArrayBuffer lesen
+        function readFileAsArrayBuffer(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // Alle Seiten einer PDF-Datei als JPEG-Bilder rendern (PDF wird nur EINMAL geladen)
+        async function renderAllPDFPages(file, scale = 2) {
+            // ArrayBuffer einmalig lesen
+            const arrayBuffer = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+
+            // PDF einmalig öffnen – ArrayBuffer wird nur hier übergeben
+            const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+            const pdfDoc = await loadingTask.promise;
+            const totalPages = pdfDoc.numPages;
+            console.log(`PDF geladen: ${totalPages} Seite(n)`);
+
+            const images = [];
+
+            for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                const page = await pdfDoc.getPage(pageNum);
+                const viewport = page.getViewport({ scale });
+
+                const canvas = document.createElement('canvas');
+                canvas.width  = viewport.width;
+                canvas.height = viewport.height;
+                const ctx = canvas.getContext('2d');
+
+                await page.render({ canvasContext: ctx, viewport }).promise;
+
+                images.push(canvas.toDataURL('image/jpeg', 0.92));
+                console.log(`Seite ${pageNum}/${totalPages} gerendert`);
+            }
+
+            return images; // Array von JPEG-DataURLs
+        }
+
+        // Word-Dokument (.docx) zu HTML konvertieren
+        async function convertWordToHTML(file) {
+            try {
+                const arrayBuffer = await readFileAsArrayBuffer(file);
+                const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
+                return result.value; // HTML-String
+            } catch (error) {
+                console.error('Error converting Word document:', error);
+                throw error;
+            }
+        }
+
+        // PDF generieren
+        async function generatePDF() {
+            console.log('PDF generation started');
+            
+            // Validierung
+            if (!validateForm()) {
+                console.log('Validation failed');
+                alert('Bitte füllen Sie alle Pflichtfelder aus (mit * markiert).');
+                return;
+            }
+            
+            console.log('Validation passed');
+
+            // Spinner anzeigen
+            const spinner = document.getElementById('pdfSpinner');
+            if (spinner) {
+                spinner.classList.add('active');
+            }
+
+            // Kurze Verzögerung für UI-Feedback
+            setTimeout(async () => {
+                try {
+                    console.log('Starting PDF creation');
+                    const { jsPDF } = window.jspdf;
+                    
+                    if (!jsPDF) {
+                        throw new Error('jsPDF library not loaded');
+                    }
+                    
+                    const doc = new jsPDF();
+                    console.log('jsPDF instance created');
+
+                    // Farben und Styling
+                    const primaryColor = [44, 62, 80];
+                    const accentColor = [102, 126, 234];
+                    const textColor = [52, 73, 94];
+                    const lightGray = [240, 240, 240];
+
+                    let yPos = 20;
+                    const leftMargin = 20;
+                    const rightMargin = 190;
+                    const lineHeight = 7;
+
+                    // Header
+                    doc.setFillColor(...primaryColor);
+                    doc.rect(0, 0, 210, 40, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(20);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('Robotics – Medienführung am Roboter', 105, 20, { align: 'center' });
+                    doc.setFontSize(12);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('Kundenanfrage für technische Ausarbeitung', 105, 30, { align: 'center' });
+
+                    yPos = 50;
+                    doc.setTextColor(...textColor);
+
+                    // Hilfsfunktionen
+                    function addSection(title) {
+                        if (yPos > 250) {
+                            doc.addPage();
+                            yPos = 20;
+                        }
+                        doc.setFillColor(...lightGray);
+                        doc.rect(leftMargin, yPos - 5, rightMargin - leftMargin, 10, 'F');
+                        doc.setFontSize(14);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setTextColor(...accentColor);
+                        doc.text(title, leftMargin + 2, yPos + 2);
+                        yPos += 12;
+                        doc.setTextColor(...textColor);
+                    }
+
+                    function addField(label, value, isBold = false) {
+                        if (yPos > 270) {
+                            doc.addPage();
+                            yPos = 20;
+                        }
+                        doc.setFontSize(10);
+                        
+                        // Label-Spalte (linke Seite, feste Breite 65mm)
+                        const labelColWidth = 65;
+                        const valueColStart = leftMargin + labelColWidth + 5;
+                        const valueColWidth = rightMargin - valueColStart - 5;
+                        
+                        // Label zeichnen
+                        doc.setFont('helvetica', 'bold');
+                        doc.setTextColor(...textColor);
+                        const labelLines = doc.splitTextToSize(label, labelColWidth - 3);
+                        doc.text(labelLines, leftMargin, yPos);
+                        
+                        // Wert zeichnen
+                        doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+                        const valueLines = doc.splitTextToSize(value || '–', valueColWidth);
+                        doc.text(valueLines, valueColStart, yPos);
+                        
+                        // Zeilenhöhe berechnen (max von Label oder Wert)
+                        const maxLines = Math.max(labelLines.length, valueLines.length);
+                        yPos += (maxLines * lineHeight);
+                    }
+
+                    function addAttachmentHeader(text) {
+                        doc.setFontSize(10);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setTextColor(100, 100, 100);
+                        const headerLines = doc.splitTextToSize(`Anhang: ${text}`, rightMargin - leftMargin);
+                        if (yPos + (headerLines.length * lineHeight) > 270) {
+                            doc.addPage();
+                            yPos = 20;
+                        }
+                        doc.text(headerLines, leftMargin, yPos);
+                        yPos += (headerLines.length * lineHeight) + 3;
+                        doc.setTextColor(...textColor);
+                    }
+
+                    function addCheckboxGroup(label, name) {
+                        if (yPos > 270) {
+                            doc.addPage();
+                            yPos = 20;
+                        }
+                        doc.setFontSize(10);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text(label, leftMargin, yPos);
+                        yPos += lineHeight;
+                        
+                        const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+                        if (checkboxes.length === 0) {
+                            doc.setFont('helvetica', 'normal');
+                            doc.text('– Keine Auswahl –', leftMargin + 5, yPos);
+                            yPos += lineHeight;
+                        } else {
+                            doc.setFont('helvetica', 'normal');
+                            checkboxes.forEach(cb => {
+                                doc.text('☑ ' + cb.value, leftMargin + 5, yPos);
+                                yPos += lineHeight;
+                            });
+                        }
+                    }
+
+                    // Abschnitt 1: Allgemeine Angaben
+                    addSection('Abschnitt 1: Allgemeine Angaben');
+                    addField('1. Datum:', formatDate(document.getElementById('datum').value));
+                    addField('2. Bearbeiter:', document.getElementById('bearbeiter').value);
+                    yPos += 5;
+
+                    // Abschnitt 2: Kunden- und Projektdaten
+                    addSection('Abschnitt 2: Kunden- und Projektdaten');
+                    addField('4. Firma / Standort:', document.getElementById('firma').value, true);
+                    addField('5. Ansprechpartner:', document.getElementById('ansprechpartner').value, true);
+                    addField('6. Telefon / E-Mail:', document.getElementById('kontakt').value);
+                    addField('7. Projekt (Name / Nummer):', document.getElementById('projekt').value, true);
+                    const simulationChecked = document.querySelector('input[name="simulation"]:checked');
+                    const simulationValue = simulationChecked ? simulationChecked.value : '–';
+                    addField('8. Simulationsdaten anbieten:', simulationValue);
+                    yPos += 5;
+
+                    // Abschnitt 3: Roboterdaten
+                    addSection('Abschnitt 3: Roboterdaten');
+                    addField('10. Roboterhersteller / Modell:', document.getElementById('robotermodell').value, true);
+                    const anwendungValue = document.getElementById('anwendung').value || '–';
+                    addField('11. Anwendung:', anwendungValue);
+                    yPos += 5;
+
+                    // Abschnitt 4: Auswahl
+                    addSection('Abschnitt 4: Auswahl');
+                    addCheckboxGroup('12. Achsbereich:', 'achsbereich');
+                    addCheckboxGroup('13. Lieferumfang:', 'lieferumfang');
+                    const lieferumfangSelection = document.querySelector('input[name="lieferumfang"]:checked');
+                    const lieferumfangValue = lieferumfangSelection ? lieferumfangSelection.value : '';
+                    const isKonfektioniert = lieferumfangValue === 'Konfektioniert' || lieferumfangValue === 'Konfektioniert inkl. Montage';
+                    const isMontage = lieferumfangValue === 'Konfektioniert inkl. Montage';
+                    if (isKonfektioniert) {
+                        const konfDataSent = document.getElementById('daten-zugeschickt');
+                        const konfTextInput = document.getElementById('konfektionierung-details-text');
+                        let konfValue = '–';
+                        if (konfDataSent && konfDataSent.checked) {
+                            konfValue = 'Daten werden zugeschickt';
+                        } else if (konfTextInput && konfTextInput.value.trim()) {
+                            konfValue = konfTextInput.value.trim();
+                        }
+                        addField('13a. Konfektionierungsdaten:', konfValue);
+                    }
+                    if (isMontage) {
+                        addField('13b. Montageort:', document.getElementById('montage-ort').value);
+                    }
+                    addField('14. Stückzahl:', document.getElementById('stueckzahl').value || '–');
+                    addField('15. Liefertermin:', formatDate(document.getElementById('liefertermin').value), true);
+                    yPos += 5;
+
+                    // Abschnitt 5: Notizen
+                    addSection('Abschnitt 5: Notizen / Besonderheiten');
+                    const wettbewerberVal = document.getElementById('wettbewerber').value || '–';
+                    addField('16. Wettbewerber / Lieferant:', wettbewerberVal);
+                    addField('17. Zielpreis:', document.getElementById('zielpreis').value);
+                    addField('18. Notizen:', document.getElementById('notizen').value);
+                    yPos += 5;
+
+                    // Abschnitt 6: Hochgeladene Dateien & Anhänge
+                    if (uploadedFiles.length > 0) {
+                        console.log('Total uploaded files:', uploadedFiles.length);
+                        
+                        addSection('Abschnitt 6: Dateianhänge');
+                        
+                        // Alle Dateien durchgehen
+                        for (let file of uploadedFiles) {
+                            console.log('Processing file:', file.name, 'Type:', file.type);
+                            
+                            // Neue Seite für jeden Anhang
+                            doc.addPage();
+                            yPos = 20;
+                            addAttachmentHeader(file.name);
+                            
+                            try {
+                                // BILDER verarbeiten
+                                if (file.type && file.type.startsWith('image/')) {
+                                    const imgData = await readFileAsDataURL(file.file);
+                                    
+                                    // Bild-Dimensionen ermitteln
+                                    const imgDimensions = await new Promise((resolve, reject) => {
+                                        const img = new Image();
+                                        img.onload = () => resolve({ width: img.width, height: img.height });
+                                        img.onerror = reject;
+                                        img.src = imgData;
+                                    });
+                                    
+                                    const maxWidth = 170;
+                                    const maxHeight = Math.max(50, 280 - yPos);
+                                    const aspectRatio = imgDimensions.width / imgDimensions.height;
+                                    let imgWidth, imgHeight;
+                                    
+                                    if (imgDimensions.width / maxWidth > imgDimensions.height / maxHeight) {
+                                        imgWidth = maxWidth;
+                                        imgHeight = maxWidth / aspectRatio;
+                                    } else {
+                                        imgHeight = maxHeight;
+                                        imgWidth = maxHeight * aspectRatio;
+                                    }
+                                    
+                                    let format = 'JPEG';
+                                    if (file.type === 'image/png') format = 'PNG';
+                                    else if (file.type === 'image/gif') format = 'GIF';
+                                    
+                                    doc.addImage(imgData, format, leftMargin, yPos, imgWidth, imgHeight);
+                                    console.log(`Image added: ${file.name} (${imgWidth}x${imgHeight}mm)`);
+                                }
+                                // PDFs verarbeiten
+                                else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                                    // Alle Seiten in einem einzigen Ladevorgang rendern
+                                    const pages = await renderAllPDFPages(file.file, 2);
+
+                                    if (pages.length === 0) {
+                                        throw new Error('PDF hat keine lesbaren Seiten');
+                                    }
+
+                                    for (let i = 0; i < pages.length; i++) {
+                                        const pageNum    = i + 1;
+                                        const totalPages = pages.length;
+                                        const imgData    = pages[i];
+
+                                        if (i > 0) {
+                                            doc.addPage();
+                                            yPos = 20;
+                                        }
+                                        addAttachmentHeader(`${file.name} – Seite ${pageNum} / ${totalPages}`);
+
+                                        // Dimensionen aus dem Canvas-Bild ermitteln
+                                        const imgDimensions = await new Promise((resolve, reject) => {
+                                            const img = new Image();
+                                            img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+                                            img.onerror = () => reject(new Error('Bild konnte nicht geladen werden'));
+                                            img.src = imgData;
+                                        });
+
+                                        const availableWidth  = rightMargin - leftMargin; // ~190mm
+                                        const availableHeight = 275 - yPos;
+                                        const aspectRatio     = imgDimensions.width / imgDimensions.height;
+
+                                        let imgWidth  = availableWidth;
+                                        let imgHeight = imgWidth / aspectRatio;
+
+                                        // Falls Bild zu hoch: auf verfügbare Höhe begrenzen
+                                        if (imgHeight > availableHeight) {
+                                            imgHeight = availableHeight;
+                                            imgWidth  = imgHeight * aspectRatio;
+                                            if (imgWidth > availableWidth) {
+                                                imgWidth  = availableWidth;
+                                                imgHeight = imgWidth / aspectRatio;
+                                            }
+                                        }
+
+                                        doc.addImage(imgData, 'JPEG', leftMargin, yPos, imgWidth, imgHeight, undefined, 'FAST');
+                                        yPos += imgHeight + 5;
+                                        console.log(`PDF-Seite ${pageNum} eingefügt (${imgWidth.toFixed(1)} x ${imgHeight.toFixed(1)} mm)`);
+                                    }
+                                }
+                                // Word-Dokumente verarbeiten
+                                else if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.name.endsWith('.docx')) {
+                                    try {
+                                        const htmlContent = await convertWordToHTML(file.file);
+                                        
+                                        // HTML in Text umwandeln (einfache Variante)
+                                        const tempDiv = document.createElement('div');
+                                        tempDiv.innerHTML = htmlContent;
+                                        const textContent = tempDiv.innerText || tempDiv.textContent;
+                                        
+                                        // Text ins PDF schreiben
+                                        doc.setFont('helvetica', 'normal');
+                                        doc.setFontSize(10);
+                                        const textLines = doc.splitTextToSize(textContent, rightMargin - leftMargin);
+                                        
+                                        for (let i = 0; i < textLines.length; i++) {
+                                            if (yPos > 270) {
+                                                doc.addPage();
+                                                yPos = 20;
+                                            }
+                                            doc.text(textLines[i], leftMargin, yPos);
+                                            yPos += lineHeight;
+                                        }
+                                        console.log(`Word document rendered: ${file.name}`);
+                                    } catch (err) {
+                                        console.error('Error rendering Word document:', err);
+                                        doc.setFont('helvetica', 'normal');
+                                        doc.setFontSize(10);
+                                        doc.setTextColor(255, 0, 0);
+                                        const errLines = doc.splitTextToSize(`Fehler beim Laden des Word-Dokuments: ${file.name}`, rightMargin - leftMargin);
+                                        doc.text(errLines, leftMargin, yPos);
+                                        yPos += (errLines.length * lineHeight) + 2;
+                                        doc.setTextColor(...textColor);
+                                    }
+                                }
+                                // Andere Dateien: Info anzeigen
+                                else {
+                                    doc.setFont('helvetica', 'normal');
+                                    doc.setFontSize(10);
+                                    const infoLines = [
+                                        '📎 Datei angehängt (Vorschau nicht möglich)',
+                                        `Typ: ${file.type || 'unbekannt'}`,
+                                        `Größe: ${formatFileSize(file.size)}`
+                                    ];
+
+                                    infoLines.forEach(line => {
+                                        const lines = doc.splitTextToSize(line, rightMargin - leftMargin);
+                                        if (yPos + (lines.length * lineHeight) > 270) {
+                                            doc.addPage();
+                                            yPos = 20;
+                                        }
+                                        doc.text(lines, leftMargin, yPos);
+                                        yPos += (lines.length * lineHeight) + 2;
+                                    });
+                                }
+                            } catch (err) {
+                                console.error('Error processing file:', file.name, err);
+                                doc.setFont('helvetica', 'normal');
+                                doc.setFontSize(10);
+                                doc.setTextColor(255, 0, 0);
+                                const errLines = doc.splitTextToSize(`Fehler beim Laden der Datei: ${file.name}`, rightMargin - leftMargin);
+                                doc.text(errLines, leftMargin, yPos);
+                                yPos += (errLines.length * lineHeight) + 2;
+                                doc.setTextColor(...textColor);
+                            }
+                        }
+                        yPos = 20;
+                    }
+
+                    // Footer auf jeder Seite
+                    const pageCount = doc.internal.getNumberOfPages();
+                    for (let i = 1; i <= pageCount; i++) {
+                        doc.setPage(i);
+                        doc.setFontSize(8);
+                        doc.setTextColor(150, 150, 150);
+                        doc.text(`Seite ${i} von ${pageCount}`, 105, 290, { align: 'center' });
+                        doc.text('Erstellt am: ' + new Date().toLocaleDateString('de-DE'), leftMargin, 290);
+                    }
+
+                    // PDF speichern
+                    const erfassungsdatum = document.getElementById('datum').value || new Date().toISOString().split('T')[0];
+                    const erfassungsdatumKurz = formatDateForFilename(erfassungsdatum);
+                    const projektPart = sanitizeForFilename(document.getElementById('projekt').value);
+                    const firmaPart = sanitizeForFilename(document.getElementById('firma').value);
+                    
+                    let filename = erfassungsdatumKurz || '000000';
+                    if (projektPart) filename += '_' + projektPart;
+                    else filename += '_Projekt';
+                    if (firmaPart) filename += '_' + firmaPart;
+                    else filename += '_Firma';
+                    filename += '.pdf';
+                    
+                    console.log('Saving PDF with filename:', filename);
+                    doc.save(filename);
+
+                    console.log('PDF saved successfully');
+                    alert('PDF wurde erfolgreich erstellt!');
+                } catch (error) {
+                    console.error('Fehler beim Erstellen des PDFs:', error);
+                    alert('Es ist ein Fehler beim Erstellen des PDFs aufgetreten. Bitte versuchen Sie es erneut.');
+                } finally {
+                    // Spinner ausblenden
+                    if (spinner) {
+                        spinner.classList.remove('active');
+                    }
+                }
+            }, 100);
+        }
+
+        // Datum formatieren
+        function formatDate(dateString) {
+            if (!dateString) return '–';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('de-DE', { 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit' 
+            });
+        }
+    </script>
+</body>
+</html>
